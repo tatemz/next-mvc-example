@@ -21,10 +21,11 @@ const resultsView = Match.typeTags<
 });
 
 export const ResultsPage = makeNextPage(
-  withUniverseServices(
-    Effect.gen(function* () {
-      const services = yield* UniverseServices;
-      return yield* loadResults(services);
-    }),
-  ).pipe(Effect.map(resultsView)),
+  Effect.gen(function* () {
+    const services = yield* UniverseServices;
+    return yield* loadResults(services);
+  }).pipe(
+    withUniverseServices,
+    Effect.map(resultsView),
+  ),
 );

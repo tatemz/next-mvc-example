@@ -148,12 +148,13 @@ result or hands a `NextRedirect` to Next.
 
 ```tsx
 export const FunnelPage = makeNextPage(
-  withUniverseServices(
-    Effect.gen(function*() {
-      const services = yield* UniverseServices;
-      return startFunnel(services);
-    }),
-  ).pipe(Effect.map(funnelView)),
+  Effect.gen(function*() {
+    const services = yield* UniverseServices;
+    return startFunnel(services);
+  }).pipe(
+    withUniverseServices,
+    Effect.map(funnelView),
+  ),
 );
 ```
 

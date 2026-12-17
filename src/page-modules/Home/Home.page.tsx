@@ -18,10 +18,11 @@ const homeView = Match.typeTags<HomeViewModel | NotFoundViewModel>()({
 });
 
 export const HomePage = makeNextPage(
-  withUniverseServices(
-    Effect.gen(function* () {
-      const services = yield* UniverseServices;
-      return loadHome(services);
-    }),
-  ).pipe(Effect.map(homeView)),
+  Effect.gen(function* () {
+    const services = yield* UniverseServices;
+    return loadHome(services);
+  }).pipe(
+    withUniverseServices,
+    Effect.map(homeView),
+  ),
 );
