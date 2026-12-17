@@ -1,5 +1,5 @@
 import { makeHomeViewModel } from "../components/HomeView";
-import type { UniverseServices } from "../page-modules/withUniverseServices";
+import type { UniverseServicesValue } from "../page-modules/withUniverseServices";
 
-export const loadHome = ({ i18n, universe }: UniverseServices) =>
+export const loadHome = ({ i18n, universe }: UniverseServicesValue) =>
   makeHomeViewModel(i18n, universe);

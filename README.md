@@ -148,22 +148,22 @@ result or hands a `NextRedirect` to Next.
 
 ```tsx
 export const FunnelPage = makeNextPage(
-  Effect.map(
-    withUniverseServices((services) => Effect.succeed(startFunnel(services))),
-    (model) =>
-      model._tag === "NotFoundViewModel"
-        ? <NotFoundView model={model} />
-        : <ConnectedFunnelView model={model} submitAction={submitFunnel} />,
-  ),
+  withUniverseServices(
+    Effect.gen(function*() {
+      const services = yield* UniverseServices;
+      return startFunnel(services);
+    }),
+  ).pipe(Effect.map(funnelView)),
 );
 ```
 
 - `makeNextPage` provides `ParsedSearchParams` and the raw
   `ParsedPathParams`. `withUniverseServices` decodes `params.locale` and
   `params.universe` with the `Locale` and `Universe` schemas, selects the
-  catalog from `Catalogs` and the i18n value from `I18nCatalog`, then calls
-  the controller with a `UniverseServices` value. An unknown universe
-  becomes a `NotFoundViewModel` in the selected language.
+  catalog from `Catalogs` and the i18n value from `I18nCatalog`, and provides
+  them as `UniverseServices`. The page yields that service, calls the
+  controller with its value, and maps the model to the view. An unknown
+  universe becomes a `NotFoundViewModel` in the selected language.
 - Subviews with their own view models live in their own files: `HomeHero`,
   the `Funnel*Step` components, and `ResultsReadyView`/`ResultsMissingView`.
 - The request context carries `I18nCatalog` and the `Catalogs` registry.
@@ -188,7 +188,7 @@ Types are elided here for width:
 
 ```ts
 export const loadResults = Effect.fn("loadResults")(
-  function*(services: UniverseServices) {
+  function*(services: UniverseServicesValue) {
     const params = yield* decodeOption(ResultsParams);
     if (Option.isNone(params)) {
       return makeResultsMissingViewModel(services.i18n, services.universe);

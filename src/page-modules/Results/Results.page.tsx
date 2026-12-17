@@ -7,7 +7,10 @@ import type { ResultsViewModel } from "../../components/ResultsView";
 import { ConnectedResultsView } from "../../components/ResultsView.connected";
 import { loadResults } from "../../controllers/Results.controller";
 import { makeNextPage } from "../../platform/NextPage";
-import { withUniverseServices } from "../withUniverseServices";
+import {
+  UniverseServices,
+  withUniverseServices,
+} from "../withUniverseServices";
 
 const resultsView = Match.typeTags<
   ResultsViewModel | NotFoundViewModel
@@ -18,5 +21,10 @@ const resultsView = Match.typeTags<
 });
 
 export const ResultsPage = makeNextPage(
-  withUniverseServices(loadResults).pipe(Effect.map(resultsView)),
+  withUniverseServices(
+    Effect.gen(function* () {
+      const services = yield* UniverseServices;
+      return yield* loadResults(services);
+    }),
+  ).pipe(Effect.map(resultsView)),
 );

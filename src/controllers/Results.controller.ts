@@ -4,7 +4,7 @@ import {
   makeResultsViewModel,
 } from "../components/ResultsView";
 import { CharacterId } from "../domain/FilmUniverse.model";
-import type { UniverseServices } from "../page-modules/withUniverseServices";
+import type { UniverseServicesValue } from "../page-modules/withUniverseServices";
 import { decodeOption } from "../platform/ParsedSearchParams";
 
 export const ResultsParams = Schema.Struct({
@@ -15,7 +15,7 @@ export const ResultsParams = Schema.Struct({
 export type ResultsParams = typeof ResultsParams.Type;
 
 export const loadResults = Effect.fn("loadResults")(
-  function*(services: UniverseServices) {
+  function*(services: UniverseServicesValue) {
     const params = yield* decodeOption(ResultsParams);
 
     if (Option.isNone(params)) {

@@ -1,4 +1,4 @@
-import { Effect, Option } from "effect";
+import { Context, Effect, Option } from "effect";
 import {
   makeNotFoundViewModel,
   type NotFoundViewModel,
@@ -17,17 +17,20 @@ import type { ParsedSearchParams } from "../platform/ParsedSearchParams";
 import { Catalogs } from "../services/Catalogs";
 import type { PeopleCatalogService } from "../services/PeopleCatalog";
 
-export type UniverseServices = {
-  readonly universe: Universe;
-  readonly catalog: PeopleCatalogService;
-  readonly i18n: I18n;
-};
+export class UniverseServices extends Context.Service<
+  UniverseServices,
+  {
+    readonly universe: Universe;
+    readonly catalog: PeopleCatalogService;
+    readonly i18n: I18n;
+  }
+>()("next-mvc-example/UniverseServices") {}
+
+export type UniverseServicesValue = UniverseServices["Service"];
 
 export const withUniverseServices = Effect.fn("withUniverseServices")(
   function*<A, E>(
-    build: (
-      services: UniverseServices,
-    ) => Effect.Effect<A, E, ParsedSearchParams>,
+    page: Effect.Effect<A, E, UniverseServices | ParsedSearchParams>,
   ): Effect.fn.Return<
     A | NotFoundViewModel,
     E,
@@ -43,10 +46,12 @@ export const withUniverseServices = Effect.fn("withUniverseServices")(
     }
 
     const catalogs = yield* Catalogs;
-    return yield* build({
-      universe: universe.value,
-      catalog: catalogs[universe.value],
-      i18n,
-    });
+    return yield* page.pipe(
+      Effect.provideService(UniverseServices, {
+        universe: universe.value,
+        catalog: catalogs[universe.value],
+        i18n,
+      }),
+    );
   },
 );

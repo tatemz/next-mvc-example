@@ -16,7 +16,7 @@ import { makeAppShellViewModel } from "../components/AppShell";
 import { luke, makeCharacterId } from "../domain/FilmUniverse.fixture";
 import { makeEn, makeEs } from "../i18n/I18n.service";
 import { Locales } from "../i18n/Locale";
-import type { UniverseServices } from "../page-modules/withUniverseServices";
+import type { UniverseServicesValue } from "../page-modules/withUniverseServices";
 import {
   PeopleCatalogError,
   type PeopleCatalogService,
@@ -38,7 +38,7 @@ const form = (values: Record<string, string>) => {
 const services = (
   searchPeople: PeopleCatalogService["searchPeople"] = () => Effect.succeed([]),
   getPerson: PeopleCatalogService["getPerson"] = () => Effect.succeed(luke),
-): UniverseServices => ({
+): UniverseServicesValue => ({
   universe: Universes.StarWars,
   catalog: { searchPeople, getPerson },
   i18n,

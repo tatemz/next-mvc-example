@@ -15,13 +15,13 @@ import {
   FunnelTransportForm,
 } from "../forms/FunnelForm";
 import { toRecord } from "../forms/FormData";
-import type { UniverseServices } from "../page-modules/withUniverseServices";
+import type { UniverseServicesValue } from "../page-modules/withUniverseServices";
 
-export const startFunnel = ({ i18n, universe }: UniverseServices) =>
+export const startFunnel = ({ i18n, universe }: UniverseServicesValue) =>
   makeFunnelSearchViewModel(i18n, universe, "", undefined);
 
 export const advanceFunnel = (
-  services: UniverseServices,
+  services: UniverseServicesValue,
   previous: FunnelViewModel,
   formData: FormData,
 ) =>

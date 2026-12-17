@@ -12,7 +12,10 @@ import { tag as pathParamsTag } from "../platform/ParsedPathParams";
 import { tag as searchParamsTag } from "../platform/ParsedSearchParams";
 import { Catalogs } from "../services/Catalogs";
 import { catalogOf } from "../services/PeopleCatalog.fixture";
-import { withUniverseServices } from "./withUniverseServices";
+import {
+  UniverseServices,
+  withUniverseServices,
+} from "./withUniverseServices";
 
 const catalogs = {
   [Universes.StarWars]: catalogOf([luke]),
@@ -30,8 +33,9 @@ const dependencies = (params: {
     Layer.succeed(searchParamsTag, {}),
   );
 
-const nameFor = withUniverseServices(({ universe, catalog, i18n }) =>
+const nameFor = withUniverseServices(
   Effect.gen(function*() {
+    const { universe, catalog, i18n } = yield* UniverseServices;
     const people = yield* catalog.searchPeople("");
     return {
       universe,
@@ -39,7 +43,7 @@ const nameFor = withUniverseServices(({ universe, catalog, i18n }) =>
       name: people[0]?.name,
       message: i18n._({ id: "funnel.search.noResults" }),
     };
-  })
+  }),
 );
 
 describe("withUniverseServices", () => {
@@ -78,8 +82,8 @@ describe("withUniverseServices", () => {
 
   it.effect("returns NotFound in the requested locale", () =>
     Effect.gen(function*() {
-      const result = yield* withUniverseServices(() =>
-        Effect.die("the builder must not run")
+      const result = yield* withUniverseServices(
+        Effect.die("the page must not run"),
       ).pipe(
         Effect.provide(
           dependencies({
