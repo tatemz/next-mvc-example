@@ -25,10 +25,9 @@ export const nextCatchAll = (path: HttpRouter.PathInput) =>
   HttpRouter.add(
     "*",
     path,
-    (request: HttpServerRequest.HttpServerRequest) =>
-      Effect.gen(function*() {
-        const next = yield* Next;
-        const context = yield* Effect.context<never>();
-        return yield* next.render(request, context);
-      }),
+    Effect.fnUntraced(function*(request: HttpServerRequest.HttpServerRequest) {
+      const next = yield* Next;
+      const context = yield* Effect.context<never>();
+      return yield* next.render(request, context);
+    }),
   );

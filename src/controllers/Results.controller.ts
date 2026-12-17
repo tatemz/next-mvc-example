@@ -14,15 +14,12 @@ export const ResultsParams = Schema.Struct({
 });
 export type ResultsParams = typeof ResultsParams.Type;
 
-export const loadResults = (services: UniverseServices) =>
-  Effect.gen(function*() {
+export const loadResults = Effect.fn("loadResults")(
+  function*(services: UniverseServices) {
     const params = yield* decodeOption(ResultsParams);
 
     if (Option.isNone(params)) {
-      return makeResultsMissingViewModel(
-        services.i18n,
-        services.universe,
-      );
+      return makeResultsMissingViewModel(services.i18n, services.universe);
     }
 
     const person = yield* Effect.option(
@@ -34,4 +31,5 @@ export const loadResults = (services: UniverseServices) =>
       person,
       params.value,
     );
-  });
+  },
+);

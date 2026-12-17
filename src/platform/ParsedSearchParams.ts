@@ -23,10 +23,9 @@ const firstValue = (value: string | ReadonlyArray<string> | undefined) =>
 const firstValues = (params: ParsedSearchParams) =>
   Record.map(params, firstValue);
 
-export const decodeOption = <A>(
-  schema: Schema.ConstraintDecoder<A>,
-) =>
-  Effect.gen(function*() {
+export const decodeOption = Effect.fnUntraced(
+  function*<A>(schema: Schema.ConstraintDecoder<A>) {
     const params = yield* tag;
     return Schema.decodeOption(schema)(firstValues(params));
-  });
+  },
+);
