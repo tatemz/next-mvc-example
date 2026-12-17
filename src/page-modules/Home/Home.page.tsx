@@ -14,9 +14,8 @@ const homeView = Match.typeTags<HomeViewModel | NotFoundViewModel>()({
   HomeViewModel: (home) => <ConnectedHomeView model={home} />,
 });
 
-export const HomePage = makeNextPage(
-  loadHome.pipe(
-    withUniverseServices,
-    Effect.map(homeView),
-  ),
+export const HomePage = loadHome.pipe(
+  withUniverseServices,
+  Effect.map(homeView),
+  makeNextPage,
 );

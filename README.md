@@ -147,11 +147,10 @@ params, runs the program with the request's Effect context, and renders the
 result or hands a `NextRedirect` to Next.
 
 ```tsx
-export const FunnelPage = makeNextPage(
-  startFunnel.pipe(
-    withUniverseServices,
-    Effect.map(funnelView),
-  ),
+export const FunnelPage = startFunnel.pipe(
+  withUniverseServices,
+  Effect.map(funnelView),
+  makeNextPage,
 );
 ```
 

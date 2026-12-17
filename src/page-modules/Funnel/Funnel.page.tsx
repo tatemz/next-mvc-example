@@ -24,9 +24,8 @@ const funnelView = Match.typeTags<FunnelViewModel | NotFoundViewModel>()({
   Failed: connectedFunnelView,
 });
 
-export const FunnelPage = makeNextPage(
-  startFunnel.pipe(
-    withUniverseServices,
-    Effect.map(funnelView),
-  ),
+export const FunnelPage = startFunnel.pipe(
+  withUniverseServices,
+  Effect.map(funnelView),
+  makeNextPage,
 );

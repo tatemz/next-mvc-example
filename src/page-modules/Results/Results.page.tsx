@@ -17,9 +17,8 @@ const resultsView = Match.typeTags<
   Missing: (missing) => <ConnectedResultsView model={missing} />,
 });
 
-export const ResultsPage = makeNextPage(
-  loadResults.pipe(
-    withUniverseServices,
-    Effect.map(resultsView),
-  ),
+export const ResultsPage = loadResults.pipe(
+  withUniverseServices,
+  Effect.map(resultsView),
+  makeNextPage,
 );
