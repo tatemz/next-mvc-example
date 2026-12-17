@@ -11,7 +11,7 @@ const i18n = makeEn();
 
 describe("makeAppShellViewModel", () => {
   it("builds the theme, brand, and dataset links", () => {
-    expect(makeAppShellViewModel(i18n, Universes.Ghibli)).toEqual({
+    expect(makeAppShellViewModel({ i18n, universe: Universes.Ghibli })).toEqual({
       _tag: "AppShellViewModel",
       locale: Locales.EnUS,
       universe: Universes.Ghibli,
@@ -42,7 +42,7 @@ describe("makeAppShellViewModel", () => {
   });
 
   it("builds Spanish links with the locale prefix", () => {
-    expect(makeAppShellViewModel(makeEs(), Universes.StarWars)).toEqual({
+    expect(makeAppShellViewModel({ i18n: makeEs(), universe: Universes.StarWars })).toEqual({
       _tag: "AppShellViewModel",
       locale: Locales.EsMX,
       universe: Universes.StarWars,
@@ -76,7 +76,7 @@ describe("makeAppShellViewModel", () => {
 describe("AppShell", () => {
   it("renders the shared frame around children", () => {
     const html = renderToStaticMarkup(
-      <AppShell {...makeAppShellViewModel(i18n, Universes.StarWars)}>
+      <AppShell {...makeAppShellViewModel({ i18n, universe: Universes.StarWars })}>
         <p>child</p>
       </AppShell>,
     );
@@ -92,7 +92,7 @@ describe("AppShell", () => {
 
   it("renders the Spanish frame", () => {
     const html = renderToStaticMarkup(
-      <AppShell {...makeAppShellViewModel(makeEs(), Universes.Ghibli)}>
+      <AppShell {...makeAppShellViewModel({ i18n: makeEs(), universe: Universes.Ghibli })}>
         <p>niño</p>
       </AppShell>,
     );

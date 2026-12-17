@@ -105,10 +105,15 @@ export const makeTransportViewModel = (transport: TransportInput) =>
     model: transport.model,
   });
 
-export const makePersonViewModel = (
-  i18n: I18n,
-  person: PersonCardInput,
-) =>
+export type PersonViewModelInput = {
+  readonly i18n: I18n;
+  readonly person: PersonCardInput;
+};
+
+export const makePersonViewModel = ({
+  i18n,
+  person,
+}: PersonViewModelInput) =>
   PersonViewModel.make({
     id: person.id,
     name: person.name,

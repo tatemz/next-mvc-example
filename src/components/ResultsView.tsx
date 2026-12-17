@@ -74,7 +74,7 @@ export const makeResultsReadyViewModel = ({
     shell,
     heading: i18n._({ id: "results.ready.heading" }),
     subtitle: i18n._({ id: "results.ready.subtitle" }),
-    person: makePersonViewModel(i18n, person),
+    person: makePersonViewModel({ i18n, person }),
     film: makeFilmListItemViewModel(film),
     transport: transport === null ? null : makeTransportViewModel(transport),
     filmLabel: i18n._({ id: "results.ready.filmLabel" }),
@@ -112,7 +112,7 @@ export const makeResultsMissingViewModel = ({
 }) =>
   missingViewModel({
     i18n,
-    shell: makeAppShellViewModel(i18n, universe),
+    shell: makeAppShellViewModel({ i18n, universe }),
     universe,
   });
 
@@ -134,7 +134,7 @@ export const makeResultsViewModel = ({
   person,
   query,
 }: ResultsViewModelInput): ResultsViewModel => {
-  const shell = makeAppShellViewModel(i18n, universe);
+  const shell = makeAppShellViewModel({ i18n, universe });
 
   if (Option.isNone(person)) {
     return missingViewModel({ i18n, shell, universe });

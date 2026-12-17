@@ -22,12 +22,12 @@ const run = (
     const formData = new FormData();
     formData.set(FunnelFields.Query, query);
 
-    const previous = makeFunnelSearchViewModel(
+    const previous = makeFunnelSearchViewModel({
       i18n,
       universe,
-      "",
-      undefined,
-    );
+      query: "",
+      error: undefined,
+    });
 
     return yield* Effect.promise(() =>
       runInRenderContext(

@@ -12,7 +12,7 @@ import {
 } from "./ResultsView";
 
 const i18n = makeEn();
-const shell = makeAppShellViewModel(i18n, Universes.StarWars);
+const shell = makeAppShellViewModel({ i18n, universe: Universes.StarWars });
 const person = luke;
 const film = luke.films[0];
 const transport = luke.transports[0];

@@ -24,8 +24,8 @@ import { ConnectedFunnelView } from "./FunnelView.connected";
 import { UiEventProvider } from "../ui-events/UiEventContext";
 
 const i18n = makeEn();
-const shell = makeAppShellViewModel(i18n, Universes.StarWars);
-const person = makePersonViewModel(i18n, luke);
+const shell = makeAppShellViewModel({ i18n, universe: Universes.StarWars });
+const person = makePersonViewModel({ i18n, person: luke });
 const film = person.films[0];
 const transport = person.transports[0];
 const illustratedPerson: PersonCardInput = {
@@ -35,7 +35,10 @@ const illustratedPerson: PersonCardInput = {
     luke.films[1],
   ],
 };
-const illustratedView = makePersonViewModel(i18n, illustratedPerson);
+const illustratedView = makePersonViewModel({
+  i18n,
+  person: illustratedPerson,
+});
 const choice = { id: "1", name: "Luke Skywalker" };
 
 const render = (model: FunnelViewModel, isPending = false) =>
@@ -51,7 +54,12 @@ const render = (model: FunnelViewModel, isPending = false) =>
 
 describe("Funnel", () => {
   it("renders the search step", () => {
-    const model = makeFunnelSearchViewModel(i18n, Universes.StarWars, "Luke", undefined);
+    const model = makeFunnelSearchViewModel({
+      i18n,
+      universe: Universes.StarWars,
+      query: "Luke",
+      error: undefined,
+    });
 
     expect(model).toMatchObject({
       _tag: "Search",
@@ -70,7 +78,12 @@ describe("Funnel", () => {
 
   it("renders the search error", () => {
     const html = render(
-      makeFunnelSearchViewModel(i18n, Universes.StarWars, "", "Enter a character name."),
+      makeFunnelSearchViewModel({
+        i18n,
+        universe: Universes.StarWars,
+        query: "",
+        error: "Enter a character name.",
+      }),
     );
 
     expect(html).toContain('role="alert"');
@@ -79,7 +92,12 @@ describe("Funnel", () => {
 
   it("renders the character choices in the pending state", () => {
     const html = render(
-      makeFunnelChooseViewModel(i18n, shell, "Luke", [choice]),
+      makeFunnelChooseViewModel({
+        i18n,
+        shell,
+        query: "Luke",
+        results: [choice],
+      }),
       true,
     );
 
@@ -88,32 +106,44 @@ describe("Funnel", () => {
     expect(html).toContain("Loading...");
     expect(html).not.toContain("Choose character");
 
-    const idle = render(makeFunnelChooseViewModel(i18n, shell, "Luke", [choice]));
+    const idle = render(
+      makeFunnelChooseViewModel({
+        i18n,
+        shell,
+        query: "Luke",
+        results: [choice],
+      }),
+    );
     expect(idle).toContain("Choose character");
   });
 
   it("renders a film poster in the film choices", () => {
     const html = render(
-      makeFunnelFilmViewModel(i18n, shell, illustratedPerson),
+      makeFunnelFilmViewModel({ i18n, shell, person: illustratedPerson }),
     );
 
     expect(html).toContain("poster.jpg");
   });
 
   it("renders the film choices", () => {
-    const html = render(makeFunnelFilmViewModel(i18n, shell, luke));
+    const html = render(
+      makeFunnelFilmViewModel({ i18n, shell, person: luke }),
+    );
 
     expect(html).toContain("Choose a film");
     expect(html).toContain("A New Hope");
     expect(html).toContain("Next: transport");
 
-    const pending = render(makeFunnelFilmViewModel(i18n, shell, luke), true);
+    const pending = render(
+      makeFunnelFilmViewModel({ i18n, shell, person: luke }),
+      true,
+    );
     expect(pending).toContain("Loading...");
   });
 
   it("renders the transport choices", () => {
     const html = render(
-      makeFunnelTransportViewModel(i18n, shell, person, film),
+      makeFunnelTransportViewModel({ i18n, shell, person, film }),
     );
 
     expect(html).toContain("X-wing");
@@ -124,19 +154,27 @@ describe("Funnel", () => {
     expect(html).toContain("Review dossier");
 
     const pending = render(
-      makeFunnelTransportViewModel(i18n, shell, person, film),
+      makeFunnelTransportViewModel({ i18n, shell, person, film }),
       true,
     );
     expect(pending).toContain("Loading...");
   });
 
   it("defaults to no transport when the person has none", () => {
-    const barePerson = makePersonViewModel(i18n, {
-      ...luke,
-      transports: [],
+    const barePerson = makePersonViewModel({
+      i18n,
+      person: {
+        ...luke,
+        transports: [],
+      },
     });
     const html = render(
-      makeFunnelTransportViewModel(i18n, shell, barePerson, film),
+      makeFunnelTransportViewModel({
+        i18n,
+        shell,
+        person: barePerson,
+        film,
+      }),
     );
 
     expect(html).toContain("No transport");
@@ -144,23 +182,26 @@ describe("Funnel", () => {
   });
 
   it("renders a known species in the review", () => {
-    const speciesPerson = makePersonViewModel(i18n, {
-      ...luke,
-      species: {
-        name: "Human",
-        classification: "mammal",
-        language: "Galactic Basic",
+    const speciesPerson = makePersonViewModel({
+      i18n,
+      person: {
+        ...luke,
+        species: {
+          name: "Human",
+          classification: "mammal",
+          language: "Galactic Basic",
+        },
       },
     });
 
     const html = render(
-      makeFunnelReviewViewModel(
+      makeFunnelReviewViewModel({
         i18n,
         shell,
-        speciesPerson,
+        person: speciesPerson,
         film,
         transport,
-      ),
+      }),
     );
 
     expect(html).toContain("Human");
@@ -168,26 +209,26 @@ describe("Funnel", () => {
 
   it("renders a film poster in the review", () => {
     const html = render(
-      makeFunnelReviewViewModel(
+      makeFunnelReviewViewModel({
         i18n,
         shell,
-        illustratedView,
-        illustratedView.films[0],
+        person: illustratedView,
+        film: illustratedView.films[0],
         transport,
-      ),
+      }),
     );
 
     expect(html).toContain("poster.jpg");
   });
 
   it("renders the review with a transport", () => {
-    const model = makeFunnelReviewViewModel(
+    const model = makeFunnelReviewViewModel({
       i18n,
       shell,
       person,
       film,
       transport,
-    );
+    });
 
     expect(model.resultsHref).toBe(
       "results?character=1&film=4&transport=starship-12",
@@ -203,7 +244,13 @@ describe("Funnel", () => {
   });
 
   it("renders the review without a transport", () => {
-    const model = makeFunnelReviewViewModel(i18n, shell, person, film, null);
+    const model = makeFunnelReviewViewModel({
+      i18n,
+      shell,
+      person,
+      film,
+      transport: null,
+    });
 
     expect(model.resultsHref).toContain("transport=none");
     expect(render(model)).toContain("No transport");
@@ -211,7 +258,11 @@ describe("Funnel", () => {
 
   it("renders the failure", () => {
     const html = render(
-      makeFunnelFailedViewModel(i18n, shell, FunnelFailures.Unavailable),
+      makeFunnelFailedViewModel({
+        i18n,
+        shell,
+        failure: FunnelFailures.Unavailable,
+      }),
     );
 
     expect(html).toContain('role="alert"');
@@ -224,7 +275,12 @@ describe("Funnel", () => {
     const html = renderToStaticMarkup(
       <UiEventProvider handler={() => {}}>
         <ConnectedFunnelView
-          model={makeFunnelSearchViewModel(i18n, Universes.StarWars, "", undefined)}
+          model={makeFunnelSearchViewModel({
+            i18n,
+            universe: Universes.StarWars,
+            query: "",
+            error: undefined,
+          })}
           submitAction={async (previous) => previous}
         />
       </UiEventProvider>,

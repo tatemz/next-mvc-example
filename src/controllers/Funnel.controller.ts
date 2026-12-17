@@ -22,7 +22,12 @@ import { Universe } from "../services/Universe";
 export const startFunnel = Effect.gen(function* () {
   const i18n = yield* I18n;
   const universe = yield* Universe;
-  return makeFunnelSearchViewModel(i18n, universe, "", undefined);
+  return makeFunnelSearchViewModel({
+    i18n,
+    universe,
+    query: "",
+    error: undefined,
+  });
 });
 
 export const advanceFunnel = Effect.fn("advanceFunnel")(
@@ -37,7 +42,7 @@ export const advanceFunnel = Effect.fn("advanceFunnel")(
           );
 
           if (Option.isNone(form)) {
-            return makeFunnelSearchResult(i18n, step)({
+            return makeFunnelSearchResult({ i18n, step })({
               form,
               results: Option.none(),
             });
@@ -46,7 +51,7 @@ export const advanceFunnel = Effect.fn("advanceFunnel")(
           const results = yield* Effect.option(
             catalog.searchPeople(form.value.query),
           );
-          return makeFunnelSearchResult(i18n, step)({
+          return makeFunnelSearchResult({ i18n, step })({
             form,
             results,
           });
@@ -61,14 +66,14 @@ export const advanceFunnel = Effect.fn("advanceFunnel")(
               catalog.getPerson(form.value.characterId),
             )
             : Option.none();
-          return makeFunnelChooseResult(i18n, step)({
+          return makeFunnelChooseResult({ i18n, step })({
             form,
             person,
           });
         }),
       Film: (step) =>
         Effect.succeed(
-          makeFunnelFilmResult(i18n, step)({
+          makeFunnelFilmResult({ i18n, step })({
             form: Schema.decodeUnknownOption(FunnelFilmForm)(
               toRecord(formData),
             ),
@@ -76,7 +81,7 @@ export const advanceFunnel = Effect.fn("advanceFunnel")(
         ),
       Transport: (step) =>
         Effect.succeed(
-          makeFunnelTransportResult(i18n, step)({
+          makeFunnelTransportResult({ i18n, step })({
             form: Schema.decodeUnknownOption(FunnelTransportForm)(
               toRecord(formData),
             ),

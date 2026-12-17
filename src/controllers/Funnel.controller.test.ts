@@ -27,7 +27,7 @@ import { Universe } from "../services/Universe";
 import { advanceFunnel, startFunnel } from "./Funnel.controller";
 
 const i18n = makeEn();
-const shell = makeAppShellViewModel(i18n, Universes.StarWars);
+const shell = makeAppShellViewModel({ i18n, universe: Universes.StarWars });
 
 const form = (values: Record<string, string>) => {
   const data = new FormData();
@@ -53,16 +53,41 @@ const run = (
     Effect.provideService(PeopleCatalog, catalog(searchPeople, getPerson)),
   );
 
-const search = makeFunnelSearchViewModel(i18n, Universes.StarWars, "", undefined);
-const person = makePersonViewModel(i18n, luke);
+const search = makeFunnelSearchViewModel({
+  i18n,
+  universe: Universes.StarWars,
+  query: "",
+  error: undefined,
+});
+const person = makePersonViewModel({ i18n, person: luke });
 const film = person.films[0];
 const transport = person.transports[0];
 const choice = { id: "1", name: "Luke Skywalker" };
-const choose = makeFunnelChooseViewModel(i18n, shell, "Luke", [choice]);
-const filmStep = makeFunnelFilmViewModel(i18n, shell, luke);
-const transportStep = makeFunnelTransportViewModel(i18n, shell, person, film);
-const review = makeFunnelReviewViewModel(i18n, shell, person, film, transport);
-const failed = makeFunnelFailedViewModel(i18n, shell, FunnelFailures.Unavailable);
+const choose = makeFunnelChooseViewModel({
+  i18n,
+  shell,
+  query: "Luke",
+  results: [choice],
+});
+const filmStep = makeFunnelFilmViewModel({ i18n, shell, person: luke });
+const transportStep = makeFunnelTransportViewModel({
+  i18n,
+  shell,
+  person,
+  film,
+});
+const review = makeFunnelReviewViewModel({
+  i18n,
+  shell,
+  person,
+  film,
+  transport,
+});
+const failed = makeFunnelFailedViewModel({
+  i18n,
+  shell,
+  failure: FunnelFailures.Unavailable,
+});
 
 describe("startFunnel", () => {
   it.effect("starts in Spanish", () =>

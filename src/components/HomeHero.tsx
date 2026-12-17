@@ -60,10 +60,13 @@ const splashImageFor = Match.type<Universe>().pipe(
   Match.exhaustive,
 );
 
-export const makeHomeHeroViewModel = (
-  i18n: I18n,
-  universe: Universe,
-): HomeHeroViewModel =>
+export const makeHomeHeroViewModel = ({
+  i18n,
+  universe,
+}: {
+  readonly i18n: I18n;
+  readonly universe: Universe;
+}): HomeHeroViewModel =>
   HomeHeroViewModel.make({
     ...copyFor(i18n, universe),
     funnelLabel: i18n._({ id: "home.hero.funnel" }),

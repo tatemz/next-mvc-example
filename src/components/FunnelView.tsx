@@ -127,12 +127,17 @@ type FunnelChooseViewModel = typeof FunnelViewModel.cases.Choose.Type;
 type FunnelFilmViewModel = typeof FunnelViewModel.cases.Film.Type;
 type FunnelTransportViewModel = typeof FunnelViewModel.cases.Transport.Type;
 
-const searchViewModel = (
-  i18n: I18n,
-  shell: AppShellViewModel,
-  query: string,
-  error: string | undefined,
-) =>
+const searchViewModel = ({
+  i18n,
+  shell,
+  query,
+  error,
+}: {
+  readonly i18n: I18n;
+  readonly shell: AppShellViewModel;
+  readonly query: string;
+  readonly error: string | undefined;
+}) =>
   FunnelViewModel.cases.Search.make({
     shell,
     stepLabel: i18n._({
@@ -149,25 +154,39 @@ const searchViewModel = (
     ...(error === undefined ? {} : { error }),
   });
 
-export const makeFunnelSearchViewModel = (
-  i18n: I18n,
-  universe: Universe,
-  query: string,
-  error: string | undefined,
-) =>
-  searchViewModel(
+export type FunnelSearchViewModelInput = {
+  readonly i18n: I18n;
+  readonly universe: Universe;
+  readonly query: string;
+  readonly error: string | undefined;
+};
+
+export const makeFunnelSearchViewModel = ({
+  i18n,
+  universe,
+  query,
+  error,
+}: FunnelSearchViewModelInput) =>
+  searchViewModel({
     i18n,
-    makeAppShellViewModel(i18n, universe),
+    shell: makeAppShellViewModel({ i18n, universe }),
     query,
     error,
-  );
+  });
 
-export const makeFunnelChooseViewModel = (
-  i18n: I18n,
-  shell: AppShellViewModel,
-  query: string,
-  results: readonly [PersonChoiceInput, ...PersonChoiceInput[]],
-) => {
+export type FunnelChooseViewModelInput = {
+  readonly i18n: I18n;
+  readonly shell: AppShellViewModel;
+  readonly query: string;
+  readonly results: readonly [PersonChoiceInput, ...PersonChoiceInput[]];
+};
+
+export const makeFunnelChooseViewModel = ({
+  i18n,
+  shell,
+  query,
+  results,
+}: FunnelChooseViewModelInput) => {
   const [first, ...rest] = results;
 
   return FunnelViewModel.cases.Choose.make({
@@ -193,11 +212,17 @@ export const makeFunnelChooseViewModel = (
   });
 };
 
-export const makeFunnelFilmViewModel = (
-  i18n: I18n,
-  shell: AppShellViewModel,
-  person: PersonCardInput,
-) =>
+export type FunnelFilmViewModelInput = {
+  readonly i18n: I18n;
+  readonly shell: AppShellViewModel;
+  readonly person: PersonCardInput;
+};
+
+export const makeFunnelFilmViewModel = ({
+  i18n,
+  shell,
+  person,
+}: FunnelFilmViewModelInput) =>
   FunnelViewModel.cases.Film.make({
     shell,
     stepLabel: i18n._({
@@ -206,17 +231,24 @@ export const makeFunnelFilmViewModel = (
     }),
     heading: i18n._({ id: "funnel.film.heading" }),
     subtitle: i18n._({ id: "funnel.film.subtitle" }),
-    person: makePersonViewModel(i18n, person),
+    person: makePersonViewModel({ i18n, person }),
     submitLabel: i18n._({ id: "funnel.film.submit" }),
     pendingLabel: i18n._({ id: "funnel.pending" }),
   });
 
-export const makeFunnelTransportViewModel = (
-  i18n: I18n,
-  shell: AppShellViewModel,
-  person: PersonViewModel,
-  film: FilmListItemViewModel,
-) =>
+export type FunnelTransportViewModelInput = {
+  readonly i18n: I18n;
+  readonly shell: AppShellViewModel;
+  readonly person: PersonViewModel;
+  readonly film: FilmListItemViewModel;
+};
+
+export const makeFunnelTransportViewModel = ({
+  i18n,
+  shell,
+  person,
+  film,
+}: FunnelTransportViewModelInput) =>
   FunnelViewModel.cases.Transport.make({
     shell,
     stepLabel: i18n._({
@@ -232,13 +264,21 @@ export const makeFunnelTransportViewModel = (
     noneLabel: i18n._({ id: "funnel.transport.none" }),
   });
 
-export const makeFunnelReviewViewModel = (
-  i18n: I18n,
-  shell: AppShellViewModel,
-  person: PersonViewModel,
-  film: FilmListItemViewModel,
-  transport: TransportViewModel | null,
-) => {
+export type FunnelReviewViewModelInput = {
+  readonly i18n: I18n;
+  readonly shell: AppShellViewModel;
+  readonly person: PersonViewModel;
+  readonly film: FilmListItemViewModel;
+  readonly transport: TransportViewModel | null;
+};
+
+export const makeFunnelReviewViewModel = ({
+  i18n,
+  shell,
+  person,
+  film,
+  transport,
+}: FunnelReviewViewModelInput) => {
   const params = new URLSearchParams({
     character: person.id,
     film: String(film.order),
@@ -273,105 +313,129 @@ export const FunnelFailures = {
 export type FunnelFailure =
   (typeof FunnelFailures)[keyof typeof FunnelFailures];
 
-const failureMessage = (i18n: I18n, failure: FunnelFailure): string =>
+const failureMessage = ({
+  i18n,
+  failure,
+}: {
+  readonly i18n: I18n;
+  readonly failure: FunnelFailure;
+}): string =>
   failure === FunnelFailures.Unavailable
     ? i18n._({ id: "funnel.failed.message" })
     : i18n._({ id: "funnel.failed.invalidChoice" });
 
-export const makeFunnelFailedViewModel = (
-  i18n: I18n,
-  shell: AppShellViewModel,
-  failure: FunnelFailure,
-) =>
+export type FunnelFailedViewModelInput = {
+  readonly i18n: I18n;
+  readonly shell: AppShellViewModel;
+  readonly failure: FunnelFailure;
+};
+
+export const makeFunnelFailedViewModel = ({
+  i18n,
+  shell,
+  failure,
+}: FunnelFailedViewModelInput) =>
   FunnelViewModel.cases.Failed.make({
     shell,
     stepLabel: i18n._({ id: "funnel.step.failed" }),
     heading: i18n._({ id: "funnel.failed.heading" }),
     subtitle: i18n._({ id: "funnel.failed.subtitle" }),
-    message: failureMessage(i18n, failure),
+    message: failureMessage({ i18n, failure }),
     startOverLabel: i18n._({ id: "funnel.failed.startOver" }),
     startOverHref: "funnel",
   });
 
-const isAvailableChoice = (
-  step: FunnelChooseViewModel,
-  characterId: string,
-): boolean =>
+const isAvailableChoice = ({
+  step,
+  characterId,
+}: {
+  readonly step: FunnelChooseViewModel;
+  readonly characterId: string;
+}): boolean =>
   Array.some(step.results, (result) => result.id === characterId);
 
 export const makeFunnelSearchResult =
-  (i18n: I18n, step: FunnelSearchViewModel) =>
+  ({ i18n, step }: {
+    readonly i18n: I18n;
+    readonly step: FunnelSearchViewModel;
+  }) =>
   (input: FunnelSearchInput): FunnelViewModel =>
     Option.match(input.form, {
       onNone: () =>
-        searchViewModel(
+        searchViewModel({
           i18n,
-          step.shell,
-          "",
-          i18n._({ id: "funnel.search.required" }),
-        ),
+          shell: step.shell,
+          query: "",
+          error: i18n._({ id: "funnel.search.required" }),
+        }),
       onSome: (form) =>
         Option.match(input.results, {
           onNone: () =>
-            makeFunnelFailedViewModel(
+            makeFunnelFailedViewModel({
               i18n,
-              step.shell,
-              FunnelFailures.Unavailable,
-            ),
+              shell: step.shell,
+              failure: FunnelFailures.Unavailable,
+            }),
           onSome: (results) =>
             Array.matchLeft(results, {
               onEmpty: () =>
-                searchViewModel(
+                searchViewModel({
                   i18n,
-                  step.shell,
-                  form.query,
-                  i18n._({ id: "funnel.search.noResults" }),
-                ),
+                  shell: step.shell,
+                  query: form.query,
+                  error: i18n._({ id: "funnel.search.noResults" }),
+                }),
               onNonEmpty: (first, rest) =>
-                makeFunnelChooseViewModel(
+                makeFunnelChooseViewModel({
                   i18n,
-                  step.shell,
-                  form.query,
-                  [first, ...rest],
-                ),
+                  shell: step.shell,
+                  query: form.query,
+                  results: [first, ...rest],
+                }),
             }),
         }),
     });
 
 export const makeFunnelChooseResult =
-  (i18n: I18n, step: FunnelChooseViewModel) =>
+  ({ i18n, step }: {
+    readonly i18n: I18n;
+    readonly step: FunnelChooseViewModel;
+  }) =>
   (input: FunnelChooseInput): FunnelViewModel =>
     Option.match(input.form, {
       onNone: () =>
-        makeFunnelFailedViewModel(
+        makeFunnelFailedViewModel({
           i18n,
-          step.shell,
-          FunnelFailures.InvalidChoice,
-        ),
+          shell: step.shell,
+          failure: FunnelFailures.InvalidChoice,
+        }),
       onSome: (form) => {
-        if (!isAvailableChoice(step, form.characterId)) {
-          return makeFunnelFailedViewModel(
+        if (!isAvailableChoice({ step, characterId: form.characterId })) {
+          return makeFunnelFailedViewModel({
             i18n,
-            step.shell,
-            FunnelFailures.InvalidChoice,
-          );
+            shell: step.shell,
+            failure: FunnelFailures.InvalidChoice,
+          });
         }
 
         return Option.match(input.person, {
           onNone: () =>
-            makeFunnelFailedViewModel(
+            makeFunnelFailedViewModel({
               i18n,
-              step.shell,
-              FunnelFailures.Unavailable,
-            ),
+              shell: step.shell,
+              failure: FunnelFailures.Unavailable,
+            }),
           onSome: (person) =>
-            makeFunnelFilmViewModel(i18n, step.shell, person),
+            makeFunnelFilmViewModel({ i18n, shell: step.shell, person }),
         });
       },
     });
 
 export const makeFunnelFilmResult =
-  (i18n: I18n, step: FunnelFilmViewModel) =>
+  ({ i18n, step }: {
+    readonly i18n: I18n;
+    readonly step: FunnelFilmViewModel;
+  }) =>
   (input: FunnelFilmInput): FunnelViewModel =>
     Option.match(
       Option.flatMap(input.form, ({ order }) =>
@@ -382,31 +446,34 @@ export const makeFunnelFilmResult =
       ),
       {
         onNone: () =>
-          makeFunnelFailedViewModel(
+          makeFunnelFailedViewModel({
             i18n,
-            step.shell,
-            FunnelFailures.InvalidChoice,
-          ),
+            shell: step.shell,
+            failure: FunnelFailures.InvalidChoice,
+          }),
         onSome: (film) =>
-          makeFunnelTransportViewModel(
+          makeFunnelTransportViewModel({
             i18n,
-            step.shell,
-            step.person,
+            shell: step.shell,
+            person: step.person,
             film,
-          ),
+          }),
       },
     );
 
 export const makeFunnelTransportResult =
-  (i18n: I18n, step: FunnelTransportViewModel) =>
+  ({ i18n, step }: {
+    readonly i18n: I18n;
+    readonly step: FunnelTransportViewModel;
+  }) =>
   (input: FunnelTransportInput): FunnelViewModel =>
     Option.match(input.form, {
       onNone: () =>
-        makeFunnelFailedViewModel(
+        makeFunnelFailedViewModel({
           i18n,
-          step.shell,
-          FunnelFailures.InvalidChoice,
-        ),
+          shell: step.shell,
+          failure: FunnelFailures.InvalidChoice,
+        }),
       onSome: ({ transportKey }) => {
         const transport = transportKey === NoTransportKey
           ? Option.none<TransportViewModel>()
@@ -416,20 +483,20 @@ export const makeFunnelTransportResult =
           );
 
         if (transportKey !== NoTransportKey && Option.isNone(transport)) {
-          return makeFunnelFailedViewModel(
+          return makeFunnelFailedViewModel({
             i18n,
-            step.shell,
-            FunnelFailures.InvalidChoice,
-          );
+            shell: step.shell,
+            failure: FunnelFailures.InvalidChoice,
+          });
         }
 
-        return makeFunnelReviewViewModel(
+        return makeFunnelReviewViewModel({
           i18n,
-          step.shell,
-          step.person,
-          step.film,
-          Option.getOrNull(transport),
-        );
+          shell: step.shell,
+          person: step.person,
+          film: step.film,
+          transport: Option.getOrNull(transport),
+        });
       },
     });
 

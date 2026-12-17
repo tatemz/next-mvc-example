@@ -39,10 +39,15 @@ export const AppShellViewModel = Schema.TaggedStruct("AppShellViewModel", {
 });
 export type AppShellViewModel = typeof AppShellViewModel.Type;
 
-export const makeAppShellViewModel = (
-  i18n: I18n,
-  universe: Universe,
-) => {
+export type AppShellViewModelInput = {
+  readonly i18n: I18n;
+  readonly universe: Universe;
+};
+
+export const makeAppShellViewModel = ({
+  i18n,
+  universe,
+}: AppShellViewModelInput) => {
   const locale = i18n.locale;
   const otherLocale =
     locale === Locales.EsMX ? Locales.EnUS : Locales.EsMX;

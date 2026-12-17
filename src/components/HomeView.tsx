@@ -18,13 +18,16 @@ export const HomeViewModel = Schema.TaggedStruct("HomeViewModel", {
 });
 export type HomeViewModel = typeof HomeViewModel.Type;
 
-export const makeHomeViewModel = (
-  i18n: I18n,
-  universe: Universe,
-) =>
+export const makeHomeViewModel = ({
+  i18n,
+  universe,
+}: {
+  readonly i18n: I18n;
+  readonly universe: Universe;
+}) =>
   HomeViewModel.make({
-    shell: makeAppShellViewModel(i18n, universe),
-    hero: makeHomeHeroViewModel(i18n, universe),
+    shell: makeAppShellViewModel({ i18n, universe }),
+    hero: makeHomeHeroViewModel({ i18n, universe }),
   });
 
 export type HomeViewProps = {

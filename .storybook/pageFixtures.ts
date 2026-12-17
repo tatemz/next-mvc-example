@@ -137,13 +137,13 @@ const datasetFor = (
   universe: Universe,
   query: string,
 ): PageDataset => {
-  const view = makePersonViewModel(i18n, person);
+  const view = makePersonViewModel({ i18n, person });
   const film = Option.getOrThrow(Array.head(view.films));
   const transport = Option.getOrNull(Array.head(view.transports));
 
   return {
     universe,
-    shell: makeAppShellViewModel(i18n, universe),
+    shell: makeAppShellViewModel({ i18n, universe }),
     person,
     view,
     film,
@@ -158,73 +158,82 @@ export const ghibli = datasetFor(haku, Universes.Ghibli, "Haku");
 export const ghibliPilot = datasetFor(porco, Universes.Ghibli, "Porco");
 
 export const homeSplash = (dataset: PageDataset): HomeViewModel =>
-  makeHomeViewModel(i18n, dataset.universe);
+  makeHomeViewModel({ i18n, universe: dataset.universe });
 
 export const funnelSearch = (dataset: PageDataset): FunnelViewModel =>
-  makeFunnelSearchViewModel(
+  makeFunnelSearchViewModel({
     i18n,
-    dataset.universe,
-    dataset.query,
-    undefined,
-  );
+    universe: dataset.universe,
+    query: dataset.query,
+    error: undefined,
+  });
 
 export const funnelSearchWithError = (
   dataset: PageDataset,
 ): FunnelViewModel =>
-  makeFunnelSearchViewModel(
+  makeFunnelSearchViewModel({
     i18n,
-    dataset.universe,
-    "",
-    i18n._({ id: "funnel.search.required" }),
-  );
+    universe: dataset.universe,
+    query: "",
+    error: i18n._({ id: "funnel.search.required" }),
+  });
 
 export const funnelChoose = (
   dataset: PageDataset,
   secondName: string,
 ): FunnelViewModel =>
-  makeFunnelChooseViewModel(i18n, dataset.shell, dataset.query, [
-    { id: dataset.person.id, name: dataset.person.name },
-    { id: "2", name: secondName },
-  ]);
+  makeFunnelChooseViewModel({
+    i18n,
+    shell: dataset.shell,
+    query: dataset.query,
+    results: [
+      { id: dataset.person.id, name: dataset.person.name },
+      { id: "2", name: secondName },
+    ],
+  });
 
 export const funnelFilm = (dataset: PageDataset): FunnelViewModel =>
-  makeFunnelFilmViewModel(i18n, dataset.shell, dataset.person);
+  makeFunnelFilmViewModel({
+    i18n,
+    shell: dataset.shell,
+    person: dataset.person,
+  });
 
 export const funnelTransport = (dataset: PageDataset): FunnelViewModel =>
-  makeFunnelTransportViewModel(
+  makeFunnelTransportViewModel({
     i18n,
-    dataset.shell,
-    dataset.view,
-    dataset.film,
-  );
+    shell: dataset.shell,
+    person: dataset.view,
+    film: dataset.film,
+  });
 
 export const funnelReview = (
   dataset: PageDataset,
   transport: TransportViewModel | null,
 ): FunnelViewModel =>
-  makeFunnelReviewViewModel(
+  makeFunnelReviewViewModel({
     i18n,
-    dataset.shell,
-    dataset.view,
-    dataset.film,
+    shell: dataset.shell,
+    person: dataset.view,
+    film: dataset.film,
     transport,
-  );
+  });
 
 export const funnelFailed = (dataset: PageDataset): FunnelViewModel =>
-  makeFunnelFailedViewModel(
+  makeFunnelFailedViewModel({
     i18n,
-    dataset.shell,
-    FunnelFailures.Unavailable,
-  );
+    shell: dataset.shell,
+    failure: FunnelFailures.Unavailable,
+  });
 
 export const funnelFailedInvalidChoice = (
   dataset: PageDataset,
 ): FunnelViewModel =>
-  makeFunnelFailedViewModel(
+  makeFunnelFailedViewModel({
     i18n,
-    dataset.shell,
-    FunnelFailures.InvalidChoice,
-  );
+    shell: dataset.shell,
+    failure: FunnelFailures.InvalidChoice,
+  });
 
 export const resultsReady = (
   dataset: PageDataset,

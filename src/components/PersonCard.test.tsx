@@ -28,7 +28,7 @@ const input = (
 
 describe("makePersonViewModel", () => {
   it("formats known measurements", () => {
-    expect(makePersonViewModel(i18n, input())).toEqual({
+    expect(makePersonViewModel({ i18n, person: input() })).toEqual({
       _tag: "PersonViewModel",
       id: "1",
       name: "Luke Skywalker",
@@ -63,10 +63,10 @@ describe("makePersonViewModel", () => {
 
   it("replaces unknown measurements with a display value", () => {
     expect(
-      makePersonViewModel(
+      makePersonViewModel({
         i18n,
-        input({ name: "Yoda", height: "unknown", mass: "" }),
-      ),
+        person: input({ name: "Yoda", height: "unknown", mass: "" }),
+      }),
     ).toMatchObject({
       height: "Unknown",
       mass: "Unknown",
@@ -74,16 +74,16 @@ describe("makePersonViewModel", () => {
   });
 
   it("renders a known species", () => {
-    const model = makePersonViewModel(
+    const model = makePersonViewModel({
       i18n,
-      input({
+      person: input({
         species: {
           name: "Human",
           classification: "mammal",
           language: "Galactic Basic",
         },
       }),
-    );
+    });
 
     const html = renderToStaticMarkup(<PersonCard {...model} />);
 
@@ -92,16 +92,16 @@ describe("makePersonViewModel", () => {
 
   it("maps the species when one is present", () => {
     expect(
-      makePersonViewModel(
+      makePersonViewModel({
         i18n,
-        input({
+        person: input({
           species: {
             name: "Human",
             classification: "mammal",
             language: "Galactic Basic",
           },
         }),
-      ),
+      }),
     ).toMatchObject({
       species: {
         _tag: "SpeciesViewModel",
@@ -114,7 +114,7 @@ describe("makePersonViewModel", () => {
 describe("PersonCard", () => {
   it("renders person labels from the model", () => {
     const model = {
-      ...makePersonViewModel(i18n, input()),
+      ...makePersonViewModel({ i18n, person: input() }),
       heightLabel: "Tallness",
       massLabel: "Heft",
     };
