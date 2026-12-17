@@ -232,20 +232,20 @@ export const resultsReady = (
     Array.head(dataset.person.transports),
   ),
 ): ResultsViewModel =>
-  makeResultsViewModel(
+  makeResultsViewModel({
     i18n,
-    dataset.universe,
-    Option.some(dataset.person),
-    {
+    universe: dataset.universe,
+    person: Option.some(dataset.person),
+    query: {
       film: Option.getOrThrow(Array.head(dataset.person.films)).order,
       transport: transport?.key ?? NoTransportKey,
     },
-  );
+  });
 
 export const resultsMissing = (dataset: PageDataset): ResultsViewModel =>
-  makeResultsViewModel(
+  makeResultsViewModel({
     i18n,
-    dataset.universe,
-    Option.none(),
-    { film: 0, transport: NoTransportKey },
-  );
+    universe: dataset.universe,
+    person: Option.none(),
+    query: { film: 0, transport: NoTransportKey },
+  });

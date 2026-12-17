@@ -17,14 +17,13 @@ import { luke, makeCharacterId } from "../domain/FilmUniverse.fixture";
 import { makeEn, makeEs } from "../i18n/I18n.service";
 import { Locales } from "../i18n/Locale";
 import {
+  PeopleCatalog,
   PeopleCatalogError,
   type PeopleCatalogService,
 } from "../services/PeopleCatalog";
 import { unusedCatalog } from "../services/PeopleCatalog.fixture";
-import {
-  UniverseServices,
-  type UniverseServicesValue,
-} from "../services/UniverseServices";
+import { I18n } from "../services/I18n";
+import { Universe } from "../services/Universe";
 import { advanceFunnel, startFunnel } from "./Funnel.controller";
 
 const i18n = makeEn();
@@ -38,14 +37,10 @@ const form = (values: Record<string, string>) => {
   return data;
 };
 
-const services = (
+const catalog = (
   searchPeople: PeopleCatalogService["searchPeople"] = () => Effect.succeed([]),
   getPerson: PeopleCatalogService["getPerson"] = () => Effect.succeed(luke),
-): UniverseServicesValue => ({
-  universe: Universes.StarWars,
-  catalog: { searchPeople, getPerson },
-  i18n,
-});
+): PeopleCatalogService => ({ searchPeople, getPerson });
 
 const run = (
   previous: Parameters<typeof advanceFunnel>[0],
@@ -54,10 +49,8 @@ const run = (
   getPerson: PeopleCatalogService["getPerson"] = () => Effect.succeed(luke),
 ) =>
   advanceFunnel(previous, data).pipe(
-    Effect.provideService(
-      UniverseServices,
-      services(searchPeople, getPerson),
-    ),
+    Effect.provideService(I18n, i18n),
+    Effect.provideService(PeopleCatalog, catalog(searchPeople, getPerson)),
   );
 
 const search = makeFunnelSearchViewModel(i18n, Universes.StarWars, "", undefined);
@@ -75,11 +68,9 @@ describe("startFunnel", () => {
   it.effect("starts in Spanish", () =>
     Effect.gen(function*() {
       const model = yield* startFunnel.pipe(
-        Effect.provideService(UniverseServices, {
-          universe: Universes.StarWars,
-          catalog: unusedCatalog,
-          i18n: makeEs(),
-        }),
+        Effect.provideService(I18n, makeEs()),
+        Effect.provideService(Universe, Universes.StarWars),
+        Effect.provideService(PeopleCatalog, unusedCatalog),
       );
 
       expect(model).toMatchObject({
@@ -93,11 +84,9 @@ describe("startFunnel", () => {
   it.effect("starts on the search step", () =>
     Effect.gen(function*() {
       const model = yield* startFunnel.pipe(
-        Effect.provideService(UniverseServices, {
-          universe: Universes.StarWars,
-          catalog: unusedCatalog,
-          i18n,
-        }),
+        Effect.provideService(I18n, i18n),
+        Effect.provideService(Universe, Universes.StarWars),
+        Effect.provideService(PeopleCatalog, unusedCatalog),
       );
 
       expect(model).toMatchObject({

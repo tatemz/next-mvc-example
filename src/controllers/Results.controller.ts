@@ -5,7 +5,9 @@ import {
 } from "../components/ResultsView";
 import { CharacterId } from "../domain/FilmUniverse.model";
 import { decodeOption } from "../platform/ParsedSearchParams";
-import { UniverseServices } from "../services/UniverseServices";
+import { I18n } from "../services/I18n";
+import { PeopleCatalog } from "../services/PeopleCatalog";
+import { Universe } from "../services/Universe";
 
 export const ResultsParams = Schema.Struct({
   character: CharacterId,
@@ -15,20 +17,22 @@ export const ResultsParams = Schema.Struct({
 export type ResultsParams = typeof ResultsParams.Type;
 
 export const loadResults = Effect.gen(function* () {
-  const services = yield* UniverseServices;
+  const i18n = yield* I18n;
+  const universe = yield* Universe;
+  const catalog = yield* PeopleCatalog;
   const params = yield* decodeOption(ResultsParams);
 
   if (Option.isNone(params)) {
-    return makeResultsMissingViewModel(services.i18n, services.universe);
+    return makeResultsMissingViewModel({ i18n, universe });
   }
 
   const person = yield* Effect.option(
-    services.catalog.getPerson(params.value.character),
+    catalog.getPerson(params.value.character),
   );
-  return makeResultsViewModel(
-    services.i18n,
-    services.universe,
+  return makeResultsViewModel({
+    i18n,
+    universe,
     person,
-    params.value,
-  );
+    query: params.value,
+  });
 }).pipe(Effect.withSpan("loadResults"));

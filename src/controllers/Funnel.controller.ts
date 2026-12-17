@@ -15,16 +15,20 @@ import {
   FunnelTransportForm,
 } from "../forms/FunnelForm";
 import { toRecord } from "../forms/FormData";
-import { UniverseServices } from "../services/UniverseServices";
+import { I18n } from "../services/I18n";
+import { PeopleCatalog } from "../services/PeopleCatalog";
+import { Universe } from "../services/Universe";
 
 export const startFunnel = Effect.gen(function* () {
-  const { i18n, universe } = yield* UniverseServices;
+  const i18n = yield* I18n;
+  const universe = yield* Universe;
   return makeFunnelSearchViewModel(i18n, universe, "", undefined);
 });
 
 export const advanceFunnel = Effect.fn("advanceFunnel")(
   function*(previous: FunnelViewModel, formData: FormData) {
-    const services = yield* UniverseServices;
+    const i18n = yield* I18n;
+    const catalog = yield* PeopleCatalog;
     return yield* FunnelViewModel.match(previous, {
       Search: (step) =>
         Effect.gen(function*() {
@@ -33,16 +37,16 @@ export const advanceFunnel = Effect.fn("advanceFunnel")(
           );
 
           if (Option.isNone(form)) {
-            return makeFunnelSearchResult(services.i18n, step)({
+            return makeFunnelSearchResult(i18n, step)({
               form,
               results: Option.none(),
             });
           }
 
           const results = yield* Effect.option(
-            services.catalog.searchPeople(form.value.query),
+            catalog.searchPeople(form.value.query),
           );
-          return makeFunnelSearchResult(services.i18n, step)({
+          return makeFunnelSearchResult(i18n, step)({
             form,
             results,
           });
@@ -54,17 +58,17 @@ export const advanceFunnel = Effect.fn("advanceFunnel")(
           );
           const person: Option.Option<Person> = Option.isSome(form)
             ? yield* Effect.option(
-              services.catalog.getPerson(form.value.characterId),
+              catalog.getPerson(form.value.characterId),
             )
             : Option.none();
-          return makeFunnelChooseResult(services.i18n, step)({
+          return makeFunnelChooseResult(i18n, step)({
             form,
             person,
           });
         }),
       Film: (step) =>
         Effect.succeed(
-          makeFunnelFilmResult(services.i18n, step)({
+          makeFunnelFilmResult(i18n, step)({
             form: Schema.decodeUnknownOption(FunnelFilmForm)(
               toRecord(formData),
             ),
@@ -72,7 +76,7 @@ export const advanceFunnel = Effect.fn("advanceFunnel")(
         ),
       Transport: (step) =>
         Effect.succeed(
-          makeFunnelTransportResult(services.i18n, step)({
+          makeFunnelTransportResult(i18n, step)({
             form: Schema.decodeUnknownOption(FunnelTransportForm)(
               toRecord(formData),
             ),

@@ -10,8 +10,10 @@ import {
 import { Locales } from "../i18n/Locale";
 import { tag as pathParamsTag } from "../platform/ParsedPathParams";
 import { Catalogs } from "../services/Catalogs";
+import { I18n } from "../services/I18n";
+import { PeopleCatalog } from "../services/PeopleCatalog";
 import { catalogOf } from "../services/PeopleCatalog.fixture";
-import { UniverseServices } from "../services/UniverseServices";
+import { Universe } from "../services/Universe";
 import { UniverseServicesLayer } from "./UniverseServices.layer";
 
 const catalogs = {
@@ -30,7 +32,9 @@ const dependencies = (params: {
   );
 
 const nameFor = Effect.gen(function*() {
-  const { universe, catalog, i18n } = yield* UniverseServices;
+  const universe = yield* Universe;
+  const catalog = yield* PeopleCatalog;
+  const i18n = yield* I18n;
   const people = yield* catalog.searchPeople("");
   return {
     universe,

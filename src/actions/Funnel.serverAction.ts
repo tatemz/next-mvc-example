@@ -5,7 +5,8 @@ import type { FunnelViewModel } from "../components/FunnelView";
 import { advanceFunnel } from "../controllers/Funnel.controller";
 import { I18nCatalog } from "../i18n/I18n.service";
 import { Catalogs } from "../services/Catalogs";
-import { UniverseServices } from "../services/UniverseServices";
+import { I18n } from "../services/I18n";
+import { PeopleCatalog } from "../services/PeopleCatalog";
 import { currentRenderContext } from "../server/RenderContext";
 
 export async function submitFunnel(
@@ -19,11 +20,8 @@ export async function submitFunnel(
       const { locale, universe } = previous.shell;
 
       return yield* advanceFunnel(previous, formData).pipe(
-        Effect.provideService(UniverseServices, {
-          universe,
-          catalog: catalogs[universe],
-          i18n: i18ns[locale],
-        }),
+        Effect.provideService(I18n, i18ns[locale]),
+        Effect.provideService(PeopleCatalog, catalogs[universe]),
       );
     }),
   );

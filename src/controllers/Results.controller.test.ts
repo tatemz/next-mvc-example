@@ -6,28 +6,22 @@ import { luke } from "../domain/FilmUniverse.fixture";
 import { makeEn, makeEs } from "../i18n/I18n.service";
 import { Locales } from "../i18n/Locale";
 import {
+  PeopleCatalog,
   PeopleCatalogError,
   type PeopleCatalogService,
 } from "../services/PeopleCatalog";
-import {
-  UniverseServices,
-  type UniverseServicesValue,
-} from "../services/UniverseServices";
+import { I18n } from "../services/I18n";
+import { Universe } from "../services/Universe";
 import { tag as parsedSearchParamsTag } from "../platform/ParsedSearchParams";
 import { loadResults } from "./Results.controller";
 
 const i18n = makeEn();
 
-const services = (
+const catalog = (
   getPerson: PeopleCatalogService["getPerson"],
-  catalogI18n = i18n,
-): UniverseServicesValue => ({
-  universe: Universes.StarWars,
-  i18n: catalogI18n,
-  catalog: {
-    getPerson,
-    searchPeople: () => Effect.succeed([]),
-  },
+): PeopleCatalogService => ({
+  getPerson,
+  searchPeople: () => Effect.succeed([]),
 });
 
 const run = (
@@ -36,10 +30,9 @@ const run = (
   catalogI18n = i18n,
 ) =>
   loadResults.pipe(
-    Effect.provideService(
-      UniverseServices,
-      services(getPerson, catalogI18n),
-    ),
+    Effect.provideService(I18n, catalogI18n),
+    Effect.provideService(Universe, Universes.StarWars),
+    Effect.provideService(PeopleCatalog, catalog(getPerson)),
     Effect.provideService(parsedSearchParamsTag, params),
   );
 

@@ -9,17 +9,14 @@ import {
 } from "../components/HomeHero";
 import { makeEn, makeEs } from "../i18n/I18n.service";
 import { Locales } from "../i18n/Locale";
-import { unusedCatalog } from "../services/PeopleCatalog.fixture";
-import { UniverseServices } from "../services/UniverseServices";
+import { I18n } from "../services/I18n";
+import { Universe as UniverseService } from "../services/Universe";
 import { loadHome } from "./Home.controller";
 
 const run = (universe: Universe, i18n = makeEn()) =>
   loadHome.pipe(
-    Effect.provideService(UniverseServices, {
-      universe,
-      i18n,
-      catalog: unusedCatalog,
-    }),
+    Effect.provideService(I18n, i18n),
+    Effect.provideService(UniverseService, universe),
   );
 
 describe("loadHome", () => {

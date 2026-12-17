@@ -19,14 +19,14 @@ const transport = luke.transports[0];
 
 describe("ResultsView", () => {
   it("renders a complete dossier", () => {
-    const model = makeResultsReadyViewModel(
+    const model = makeResultsReadyViewModel({
       i18n,
       shell,
       person,
       film,
       transport,
-      Universes.StarWars,
-    );
+      universe: Universes.StarWars,
+    });
     const html = renderToStaticMarkup(<ResultsView model={model} onCtaClick={() => {}} />);
 
     expect(html).toContain("Your dossier");
@@ -44,14 +44,14 @@ describe("ResultsView", () => {
     };
     const html = renderToStaticMarkup(
       <ResultsView
-        model={makeResultsReadyViewModel(
+        model={makeResultsReadyViewModel({
           i18n,
           shell,
           person,
-          illustratedFilm,
+          film: illustratedFilm,
           transport,
-          Universes.StarWars,
-        )}
+          universe: Universes.StarWars,
+        })}
         onCtaClick={() => {}}
       />,
     );
@@ -60,21 +60,24 @@ describe("ResultsView", () => {
   });
 
   it("renders a dossier without a transport", () => {
-    const model = makeResultsReadyViewModel(
+    const model = makeResultsReadyViewModel({
       i18n,
       shell,
       person,
       film,
-      null,
-      Universes.StarWars,
-    );
+      transport: null,
+      universe: Universes.StarWars,
+    });
     const html = renderToStaticMarkup(<ResultsView model={model} onCtaClick={() => {}} />);
 
     expect(html).toContain("No transport selected");
   });
 
   it("renders a missing dossier", () => {
-    const model = makeResultsMissingViewModel(i18n, Universes.StarWars);
+    const model = makeResultsMissingViewModel({
+      i18n,
+      universe: Universes.StarWars,
+    });
     const html = renderToStaticMarkup(<ResultsView model={model} onCtaClick={() => {}} />);
 
     expect(html).toContain("Dossier not found");

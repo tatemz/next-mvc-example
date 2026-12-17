@@ -53,14 +53,23 @@ export const ResultsViewModel = Schema.TaggedUnion({
 });
 export type ResultsViewModel = typeof ResultsViewModel.Type;
 
-export const makeResultsReadyViewModel = (
-  i18n: I18n,
-  shell: AppShellViewModel,
-  person: PersonCardInput,
-  film: FilmListItemInput,
-  transport: TransportInput | null,
-  universe: Universe,
-) =>
+export type ResultsReadyViewModelInput = {
+  readonly i18n: I18n;
+  readonly shell: AppShellViewModel;
+  readonly person: PersonCardInput;
+  readonly film: FilmListItemInput;
+  readonly transport: TransportInput | null;
+  readonly universe: Universe;
+};
+
+export const makeResultsReadyViewModel = ({
+  i18n,
+  shell,
+  person,
+  film,
+  transport,
+  universe,
+}: ResultsReadyViewModelInput) =>
   ResultsViewModel.cases.Ready.make({
     shell,
     heading: i18n._({ id: "results.ready.heading" }),
@@ -77,11 +86,15 @@ export const makeResultsReadyViewModel = (
     homeHref: localeHref(i18n.locale, `/${universe}`),
   });
 
-const missingViewModel = (
-  i18n: I18n,
-  shell: AppShellViewModel,
-  universe: Universe,
-) =>
+const missingViewModel = ({
+  i18n,
+  shell,
+  universe,
+}: {
+  readonly i18n: I18n;
+  readonly shell: AppShellViewModel;
+  readonly universe: Universe;
+}) =>
   ResultsViewModel.cases.Missing.make({
     shell,
     heading: i18n._({ id: "results.missing.heading" }),
@@ -90,31 +103,41 @@ const missingViewModel = (
     startOverHref: localeHref(i18n.locale, `/${universe}/funnel`),
   });
 
-export const makeResultsMissingViewModel = (
-  i18n: I18n,
-  universe: Universe,
-) =>
-  missingViewModel(
+export const makeResultsMissingViewModel = ({
+  i18n,
+  universe,
+}: {
+  readonly i18n: I18n;
+  readonly universe: Universe;
+}) =>
+  missingViewModel({
     i18n,
-    makeAppShellViewModel(i18n, universe),
+    shell: makeAppShellViewModel(i18n, universe),
     universe,
-  );
+  });
 
 export type ResultsQuery = {
   readonly film: number;
   readonly transport: string;
 };
 
-export const makeResultsViewModel = (
-  i18n: I18n,
-  universe: Universe,
-  person: Option.Option<PersonCardInput>,
-  query: ResultsQuery,
-): ResultsViewModel => {
+export type ResultsViewModelInput = {
+  readonly i18n: I18n;
+  readonly universe: Universe;
+  readonly person: Option.Option<PersonCardInput>;
+  readonly query: ResultsQuery;
+};
+
+export const makeResultsViewModel = ({
+  i18n,
+  universe,
+  person,
+  query,
+}: ResultsViewModelInput): ResultsViewModel => {
   const shell = makeAppShellViewModel(i18n, universe);
 
   if (Option.isNone(person)) {
-    return missingViewModel(i18n, shell, universe);
+    return missingViewModel({ i18n, shell, universe });
   }
 
   const film = Array.findFirst(
@@ -123,7 +146,7 @@ export const makeResultsViewModel = (
   );
 
   if (Option.isNone(film)) {
-    return missingViewModel(i18n, shell, universe);
+    return missingViewModel({ i18n, shell, universe });
   }
 
   const transport: Option.Option<TransportInput | null> =
@@ -135,17 +158,17 @@ export const makeResultsViewModel = (
       );
 
   if (Option.isNone(transport)) {
-    return missingViewModel(i18n, shell, universe);
+    return missingViewModel({ i18n, shell, universe });
   }
 
-  return makeResultsReadyViewModel(
+  return makeResultsReadyViewModel({
     i18n,
     shell,
-    person.value,
-    film.value,
-    transport.value,
+    person: person.value,
+    film: film.value,
+    transport: transport.value,
     universe,
-  );
+  });
 };
 
 export type ResultsViewProps = {
