@@ -15,15 +15,16 @@ export class PeopleCatalogError extends Schema.TaggedError<
   },
 ) {}
 
-export interface PeopleCatalog {
-  readonly getPerson: (
-    id: CharacterId,
-  ) => Effect.Effect<Person, PeopleCatalogError>;
-  readonly searchPeople: (
-    query: string,
-  ) => Effect.Effect<ReadonlyArray<PersonSummary>, PeopleCatalogError>;
-}
+export class PeopleCatalog extends Context.Service<
+  PeopleCatalog,
+  {
+    readonly getPerson: (
+      id: CharacterId,
+    ) => Effect.Effect<Person, PeopleCatalogError>;
+    readonly searchPeople: (
+      query: string,
+    ) => Effect.Effect<ReadonlyArray<PersonSummary>, PeopleCatalogError>;
+  }
+>()("next-mvc-example/PeopleCatalog") {}
 
-export const PeopleCatalog = Context.Service<PeopleCatalog>(
-  "next-mvc-example/PeopleCatalog",
-);
+export type PeopleCatalogService = PeopleCatalog["Service"];

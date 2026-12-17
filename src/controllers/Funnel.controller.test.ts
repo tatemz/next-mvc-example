@@ -17,7 +17,10 @@ import { luke, makeCharacterId } from "../domain/FilmUniverse.fixture";
 import { makeEn, makeEs } from "../i18n/I18n.service";
 import { Locales } from "../i18n/Locale";
 import type { UniverseServices } from "../page-modules/withUniverseServices";
-import { PeopleCatalog, PeopleCatalogError } from "../services/PeopleCatalog";
+import {
+  PeopleCatalogError,
+  type PeopleCatalogService,
+} from "../services/PeopleCatalog";
 import { unusedCatalog } from "../services/PeopleCatalog.fixture";
 import { advanceFunnel, startFunnel } from "./Funnel.controller";
 
@@ -33,8 +36,8 @@ const form = (values: Record<string, string>) => {
 };
 
 const services = (
-  searchPeople: PeopleCatalog["searchPeople"] = () => Effect.succeed([]),
-  getPerson: PeopleCatalog["getPerson"] = () => Effect.succeed(luke),
+  searchPeople: PeopleCatalogService["searchPeople"] = () => Effect.succeed([]),
+  getPerson: PeopleCatalogService["getPerson"] = () => Effect.succeed(luke),
 ): UniverseServices => ({
   universe: Universes.StarWars,
   catalog: { searchPeople, getPerson },
@@ -44,8 +47,8 @@ const services = (
 const run = (
   previous: Parameters<typeof advanceFunnel>[1],
   data: FormData,
-  searchPeople: PeopleCatalog["searchPeople"] = () => Effect.succeed([]),
-  getPerson: PeopleCatalog["getPerson"] = () => Effect.succeed(luke),
+  searchPeople: PeopleCatalogService["searchPeople"] = () => Effect.succeed([]),
+  getPerson: PeopleCatalogService["getPerson"] = () => Effect.succeed(luke),
 ) => advanceFunnel(services(searchPeople, getPerson), previous, data);
 
 const search = makeFunnelSearchViewModel(i18n, Universes.StarWars, "", undefined);

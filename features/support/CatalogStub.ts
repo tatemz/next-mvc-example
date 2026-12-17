@@ -9,7 +9,7 @@ import {
   Universes,
   type Universe,
 } from "../../src/domain/FilmUniverse.model";
-import { PeopleCatalog } from "../../src/services/PeopleCatalog";
+import type { PeopleCatalogService } from "../../src/services/PeopleCatalog";
 import {
   catalogOf,
   unavailableCatalog,
@@ -33,7 +33,7 @@ const ghibliPeople: ReadonlyArray<Person> = [haku, muska];
 const catalog = (
   people: ReadonlyArray<Person>,
   mode: Ref.Ref<CatalogMode>,
-): PeopleCatalog => {
+): PeopleCatalogService => {
   const working = catalogOf(people);
 
   return {
@@ -54,7 +54,7 @@ const catalog = (
 
 export const catalogs = (
   mode: Ref.Ref<CatalogMode>,
-): Record<Universe, PeopleCatalog> => ({
+): Record<Universe, PeopleCatalogService> => ({
   [Universes.StarWars]: catalog(starWarsPeople, mode),
   [Universes.Ghibli]: catalog(ghibliPeople, mode),
 });

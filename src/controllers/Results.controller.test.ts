@@ -7,7 +7,7 @@ import { makeEn, makeEs } from "../i18n/I18n.service";
 import { Locales } from "../i18n/Locale";
 import {
   PeopleCatalogError,
-  type PeopleCatalog,
+  type PeopleCatalogService,
 } from "../services/PeopleCatalog";
 import { tag as parsedSearchParamsTag } from "../platform/ParsedSearchParams";
 import { loadResults } from "./Results.controller";
@@ -15,7 +15,7 @@ import { loadResults } from "./Results.controller";
 const i18n = makeEn();
 
 const services = (
-  getPerson: PeopleCatalog["getPerson"],
+  getPerson: PeopleCatalogService["getPerson"],
   catalogI18n = i18n,
 ): Parameters<typeof loadResults>[0] => ({
   universe: Universes.StarWars,
@@ -28,7 +28,7 @@ const services = (
 
 const run = (
   params: Readonly<Record<string, string>>,
-  getPerson: PeopleCatalog["getPerson"] = () => Effect.succeed(luke),
+  getPerson: PeopleCatalogService["getPerson"] = () => Effect.succeed(luke),
   catalogI18n = i18n,
 ) =>
   loadResults(services(getPerson, catalogI18n)).pipe(

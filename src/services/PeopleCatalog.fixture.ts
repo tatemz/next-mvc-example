@@ -1,14 +1,17 @@
 import { Effect } from "effect";
 import type { Person } from "../domain/FilmUniverse.model";
 import { PersonSummary } from "../domain/FilmUniverse.model";
-import { PeopleCatalog, PeopleCatalogError } from "./PeopleCatalog";
+import {
+  PeopleCatalogError,
+  type PeopleCatalogService,
+} from "./PeopleCatalog";
 
-export const unusedCatalog: PeopleCatalog = {
+export const unusedCatalog: PeopleCatalogService = {
   getPerson: () => Effect.die("getPerson is not used by this page"),
   searchPeople: () => Effect.die("searchPeople is not used by this page"),
 };
 
-export const unavailableCatalog: PeopleCatalog = {
+export const unavailableCatalog: PeopleCatalogService = {
   getPerson: () =>
     Effect.fail(
       new PeopleCatalogError({ message: "The catalogue is unavailable." }),
@@ -19,7 +22,7 @@ export const unavailableCatalog: PeopleCatalog = {
     ),
 };
 
-export const catalogOf = (people: readonly Person[]): PeopleCatalog => ({
+export const catalogOf = (people: readonly Person[]): PeopleCatalogService => ({
   getPerson: (id) => {
     const person = people.find((candidate) => candidate.id === id);
     return person === undefined

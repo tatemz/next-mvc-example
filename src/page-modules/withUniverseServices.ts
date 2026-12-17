@@ -15,24 +15,24 @@ import {
 } from "../platform/ParsedPathParams";
 import type { ParsedSearchParams } from "../platform/ParsedSearchParams";
 import { Catalogs } from "../services/Catalogs";
-import type { PeopleCatalog } from "../services/PeopleCatalog";
+import type { PeopleCatalogService } from "../services/PeopleCatalog";
 
 export type UniverseServices = {
   readonly universe: Universe;
-  readonly catalog: PeopleCatalog;
+  readonly catalog: PeopleCatalogService;
   readonly i18n: I18n;
 };
 
-export const withUniverseServices = <A, E>(
-  build: (
-    services: UniverseServices,
-  ) => Effect.Effect<A, E, ParsedSearchParams>,
-): Effect.Effect<
-  A | NotFoundViewModel,
-  E,
-  Catalogs | I18nCatalog | ParsedPathParams | ParsedSearchParams
-> =>
-  Effect.gen(function*() {
+export const withUniverseServices = Effect.fn("withUniverseServices")(
+  function*<A, E>(
+    build: (
+      services: UniverseServices,
+    ) => Effect.Effect<A, E, ParsedSearchParams>,
+  ): Effect.fn.Return<
+    A | NotFoundViewModel,
+    E,
+    Catalogs | I18nCatalog | ParsedPathParams | ParsedSearchParams
+  > {
     const params = yield* pathParamsTag;
     const locale = decodeLocale(params);
     const i18n = (yield* I18nCatalog)[locale];
@@ -48,4 +48,5 @@ export const withUniverseServices = <A, E>(
       catalog: catalogs[universe.value],
       i18n,
     });
-  });
+  },
+);

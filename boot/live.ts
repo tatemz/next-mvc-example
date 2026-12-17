@@ -4,7 +4,10 @@ import {
   type Universe,
 } from "../src/domain/FilmUniverse.model";
 import { layer as GhibliCatalogLayer } from "../src/services/GhibliPeopleCatalog.layer";
-import { PeopleCatalog } from "../src/services/PeopleCatalog";
+import {
+  PeopleCatalog,
+  type PeopleCatalogService,
+} from "../src/services/PeopleCatalog";
 import { layer as SwapiCatalogLayer } from "../src/services/SwapiPeopleCatalog.layer";
 import { appWith } from "./app";
 import { nextLayer } from "./next";
@@ -15,7 +18,7 @@ const catalogValue = <E, R>(layer: Layer.Layer<PeopleCatalog, E, R>) =>
   );
 
 export const liveCatalogs = Effect.gen(function*() {
-  const catalogs: Record<Universe, PeopleCatalog> = {
+  const catalogs: Record<Universe, PeopleCatalogService> = {
     [Universes.StarWars]: yield* catalogValue(SwapiCatalogLayer),
     [Universes.Ghibli]: yield* catalogValue(GhibliCatalogLayer),
   };
@@ -24,7 +27,7 @@ export const liveCatalogs = Effect.gen(function*() {
 
 export const liveApp = (
   dir: string,
-  catalogs: Record<Universe, PeopleCatalog>,
+  catalogs: Record<Universe, PeopleCatalogService>,
 ) =>
   appWith({
     next: nextLayer(dir),

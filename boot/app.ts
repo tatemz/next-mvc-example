@@ -5,7 +5,7 @@ import { layer as UiEventApiLayer } from "../src/api/UiEventApi.layer";
 import type { Universe } from "../src/domain/FilmUniverse.model";
 import { layer as I18nCatalogLayer } from "../src/i18n/I18n.service";
 import { Catalogs } from "../src/services/Catalogs";
-import type { PeopleCatalog } from "../src/services/PeopleCatalog";
+import type { PeopleCatalogService } from "../src/services/PeopleCatalog";
 import { nextCatchAll, type Next } from "../src/server/Next";
 
 const app = HttpRouter.serve(
@@ -15,7 +15,7 @@ const app = HttpRouter.serve(
 
 export type AppServices<E = never> = {
   readonly next: Layer.Layer<Next, E>;
-  readonly catalogs: Record<Universe, PeopleCatalog>;
+  readonly catalogs: Record<Universe, PeopleCatalogService>;
 };
 
 export const appWith = <E>(services: AppServices<E>) =>

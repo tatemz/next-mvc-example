@@ -1,9 +1,9 @@
 import {
   Array,
   Effect,
-  Function,
   Number as Num,
   Option,
+  pipe,
   Result,
   Schema,
   String as Str,
@@ -25,22 +25,25 @@ import type {
   SwapiPersonResponse,
   SwapiApiClient,
 } from "./SwapiApi";
-import { PeopleCatalog, PeopleCatalogError } from "./PeopleCatalog";
+import {
+  PeopleCatalog,
+  PeopleCatalogError,
+  type PeopleCatalogService,
+} from "./PeopleCatalog";
 
-const idFromPath = Function.flow(
-  Str.split("/"),
-  Array.filter(Str.isNonEmpty),
-  Array.last,
-  Option.flatMap(Num.parse),
-);
+const idFromPath = (path: string) =>
+  pipe(
+    path.split("/"),
+    Array.filter(Str.isNonEmpty),
+    Array.last,
+    Option.flatMap(Num.parse),
+  );
 
-const idFromUrl = Function.flow(
-  (url: string) => Url.fromString(url),
-  Result.match({
+const idFromUrl = (url: string) =>
+  Result.match(Url.fromString(url), {
     onFailure: () => Option.none<number>(),
     onSuccess: ({ pathname }) => idFromPath(pathname),
-  }),
-);
+  });
 
 const unavailable = (kind: string, personId: CharacterId) =>
   new PeopleCatalogError({
@@ -63,10 +66,10 @@ export const make = (swapi: SwapiApiClient) => {
       (url) =>
         Effect.gen(function*() {
           const filmId = yield* resourceId("film", id)(url);
-          const film = yield* Function.pipe(
-            swapi.films.get({ params: { id: filmId } }),
-            Effect.mapError(() => unavailable("film", id)),
-          );
+          const film = yield* swapi.films.get({ params: { id: filmId } })
+            .pipe(
+              Effect.mapError(() => unavailable("film", id)),
+            );
           return toFilm(film);
         }),
       { concurrency: "unbounded" },
@@ -75,10 +78,10 @@ export const make = (swapi: SwapiApiClient) => {
   const getOrigin = (url: string, id: CharacterId) =>
     Effect.gen(function*() {
       const planetId = yield* resourceId("origin", id)(url);
-      const planet = yield* Function.pipe(
-        swapi.planets.get({ params: { id: planetId } }),
-        Effect.mapError(() => unavailable("origin", id)),
-      );
+      const planet = yield* swapi.planets.get({ params: { id: planetId } })
+        .pipe(
+          Effect.mapError(() => unavailable("origin", id)),
+        );
       return Origin.make({
         name: planet.name,
         climate: planet.climate,
@@ -87,16 +90,15 @@ export const make = (swapi: SwapiApiClient) => {
     });
 
   const getSpecies = (urls: SwapiPersonResponse["species"], id: CharacterId) =>
-    Function.pipe(
-      urls,
-      Array.head,
+    Array.head(urls).pipe(
       Option.match({
         onNone: () => Effect.succeed<Species | null>(null),
         onSome: (url) =>
           Effect.gen(function*() {
             const speciesId = yield* resourceId("species", id)(url);
-            const species = yield* Function.pipe(
-              swapi.species.get({ params: { id: speciesId } }),
+            const species = yield* swapi.species.get({
+              params: { id: speciesId },
+            }).pipe(
               Effect.mapError(() => unavailable("species", id)),
             );
             return Species.make({
@@ -115,10 +117,11 @@ export const make = (swapi: SwapiApiClient) => {
   ) =>
     Effect.gen(function*() {
       const transportId = yield* resourceId(kind.toLowerCase(), id)(url);
-      const response = yield* Function.pipe(
+      const request =
         kind === TransportKinds.Starship
           ? swapi.starships.get({ params: { id: transportId } })
-          : swapi.vehicles.get({ params: { id: transportId } }),
+          : swapi.vehicles.get({ params: { id: transportId } });
+      const response = yield* request.pipe(
         Effect.mapError(() => unavailable(kind.toLowerCase(), id)),
       );
       return Transport.make({
@@ -142,8 +145,7 @@ export const make = (swapi: SwapiApiClient) => {
 
   const getPerson = Effect.fn("PeopleCatalog.getPerson")(
     function*(id: CharacterId) {
-      const person = yield* Function.pipe(
-        swapi.people.get({ params: { id } }),
+      const person = yield* swapi.people.get({ params: { id } }).pipe(
         Effect.mapError(
           () =>
             new PeopleCatalogError({
@@ -177,10 +179,11 @@ export const make = (swapi: SwapiApiClient) => {
     },
   );
 
-  const searchPeople = (query: string) =>
-    Effect.gen(function*() {
-      const response = yield* Function.pipe(
-        swapi.people.search({ query: { search: query } }),
+  const searchPeople = Effect.fn("PeopleCatalog.searchPeople")(
+    function*(query: string) {
+      const response = yield* swapi.people.search({
+        query: { search: query },
+      }).pipe(
         Effect.mapError(
           () =>
             new PeopleCatalogError({
@@ -192,32 +195,33 @@ export const make = (swapi: SwapiApiClient) => {
       return yield* Effect.forEach(
         response.results,
         (person) =>
-          Effect.gen(function*() {
-            const personId = yield* Function.pipe(
-              idFromUrl(person.url),
-              Option.match({
-                onNone: () =>
-                  Effect.fail(
-                    new PeopleCatalogError({
-                      message: `Character ${person.name} has no id.`,
-                    }),
+          idFromUrl(person.url).pipe(
+            Option.match({
+              onNone: () =>
+                Effect.fail(
+                  new PeopleCatalogError({
+                    message: `Character ${person.name} has no id.`,
+                  }),
+                ),
+              onSome: (value) =>
+                Schema.decodeEffect(CharacterId)(String(value)).pipe(
+                  Effect.orDie,
+                  Effect.map((id) =>
+                    PersonSummary.make({ id, name: person.name })
                   ),
-                onSome: (value) =>
-                  Effect.succeed(
-                    Schema.decodeSync(CharacterId)(String(value)),
-                  ),
-              }),
-            );
-            return PersonSummary.make({ id: personId, name: person.name });
-          }),
+                ),
+            }),
+          ),
         { concurrency: "unbounded" },
       );
-    });
+    },
+  );
 
   return PeopleCatalog.of({ getPerson, searchPeople });
 };
 
 export const makeStub = (
-  getPerson: PeopleCatalog["getPerson"],
-  searchPeople: PeopleCatalog["searchPeople"] = () => Effect.succeed([]),
+  getPerson: PeopleCatalogService["getPerson"],
+  searchPeople: PeopleCatalogService["searchPeople"] = () =>
+    Effect.succeed([]),
 ) => PeopleCatalog.of({ getPerson, searchPeople });
