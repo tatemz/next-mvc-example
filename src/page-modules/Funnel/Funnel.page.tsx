@@ -4,10 +4,8 @@ import type { FunnelViewModel } from "../../components/FunnelView";
 import { ConnectedFunnelView } from "../../components/FunnelView.connected";
 import { startFunnel } from "../../controllers/Funnel.controller";
 import { makeNextPage } from "../../platform/NextPage";
-import {
-  notFound,
-  UniverseServicesLayer,
-} from "../UniverseServices.layer";
+import { UniverseServicesLayer } from "../UniverseServices.layer";
+import { notFound } from "../notFound";
 
 const connectedFunnelView = (model: FunnelViewModel) => (
   <ConnectedFunnelView model={model} submitAction={submitFunnel} />

@@ -3,10 +3,8 @@ import type { HomeViewModel } from "../../components/HomeView";
 import { ConnectedHomeView } from "../../components/HomeView.connected";
 import { loadHome } from "../../controllers/Home.controller";
 import { makeNextPage } from "../../platform/NextPage";
-import {
-  notFound,
-  UniverseServicesLayer,
-} from "../UniverseServices.layer";
+import { UniverseServicesLayer } from "../UniverseServices.layer";
+import { notFound } from "../notFound";
 
 const homeView = Match.typeTags<HomeViewModel>()({
   HomeViewModel: (home) => <ConnectedHomeView model={home} />,

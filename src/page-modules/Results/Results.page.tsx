@@ -3,10 +3,8 @@ import type { ResultsViewModel } from "../../components/ResultsView";
 import { ConnectedResultsView } from "../../components/ResultsView.connected";
 import { loadResults } from "../../controllers/Results.controller";
 import { makeNextPage } from "../../platform/NextPage";
-import {
-  notFound,
-  UniverseServicesLayer,
-} from "../UniverseServices.layer";
+import { UniverseServicesLayer } from "../UniverseServices.layer";
+import { notFound } from "../notFound";
 
 const resultsView = Match.typeTags<ResultsViewModel>()({
   Ready: (ready) => <ConnectedResultsView model={ready} />,

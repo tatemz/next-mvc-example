@@ -1,9 +1,4 @@
 import { Data, Effect, Layer, Option } from "effect";
-import type { ReactElement } from "react";
-import {
-  makeNotFoundViewModel,
-  NotFoundView,
-} from "../components/NotFoundView";
 import {
   decodeLocale,
   decodeUniverse,
@@ -18,11 +13,6 @@ import { Universe } from "../services/Universe";
 export class UniverseNotFound extends Data.TaggedError("UniverseNotFound")<{
   readonly i18n: I18nValue;
 }> {}
-
-export const notFound = ({
-  i18n,
-}: UniverseNotFound): Effect.Effect<ReactElement> =>
-  Effect.succeed(<NotFoundView model={makeNotFoundViewModel(i18n)} />);
 
 export const UniverseServicesLayer = Layer.unwrap(
   Effect.gen(function*() {
