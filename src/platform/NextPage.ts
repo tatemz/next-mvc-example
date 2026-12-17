@@ -33,14 +33,9 @@ export const makeNextPage = <E>(
     const search = ParsedSearchParams.fromInput(await searchParams);
     const path = (await params) ?? {};
 
-    const context = Context.add(
-      Context.add(
-        currentRenderContext(),
-        ParsedSearchParams.tag,
-        search,
-      ),
-      ParsedPathParams.tag,
-      path,
+    const context = currentRenderContext().pipe(
+      Context.add(ParsedSearchParams.tag, search),
+      Context.add(ParsedPathParams.tag, path),
     );
 
     return finish(await Effect.runPromiseWith(context)(load));

@@ -1,4 +1,4 @@
-import { Array, Function, Match, Option, Schema } from "effect";
+import { Array, Match, Option, Schema } from "effect";
 import { TransportKinds } from "../domain/FilmUniverse.model";
 import type { I18n } from "../i18n/I18n.service";
 import {
@@ -90,13 +90,11 @@ export const PersonCardInput = Schema.Struct({
 export type PersonCardInput = typeof PersonCardInput.Type;
 
 const displayMeasurement = (i18n: I18n, value: string): string =>
-  Function.pipe(
-    value,
-    Match.value,
+  Match.value(value).pipe(
     Match.whenOr("", "unknown", () =>
       i18n._({ id: "person.unknownMeasurement" }),
     ),
-    Match.orElse(Function.identity<string>),
+    Match.orElse((measured: string) => measured),
   );
 
 export const makeTransportViewModel = (transport: TransportInput) =>
@@ -139,10 +137,7 @@ export const makePersonViewModel = (
           language: species.language,
         }),
     }),
-    films: Function.pipe(
-      person.films,
-      Array.map(makeFilmListItemViewModel),
-    ),
+    films: Array.map(person.films, makeFilmListItemViewModel),
     transports: Array.map(person.transports, makeTransportViewModel),
   });
 

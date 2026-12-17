@@ -1,4 +1,4 @@
-import { Array, Function, Match, Schema } from "effect";
+import { Match, Schema } from "effect";
 import type { ReactNode } from "react";
 import { Universe, Universes } from "../domain/FilmUniverse.model";
 import type { I18n } from "../i18n/I18n.service";
@@ -95,14 +95,11 @@ export const AppShell = ({ children, ...model }: AppShellProps) => (
         <a href={model.localeSwitch.href} className="btn btn-ghost">
           {model.localeSwitch.label}
         </a>
-        {Function.pipe(
-          model.links,
-          Array.map((link) => (
-            <a key={link.href} href={link.href} className="btn btn-ghost">
-              {link.label}
-            </a>
-          )),
-        )}
+        {model.links.map((link) => (
+          <a key={link.href} href={link.href} className="btn btn-ghost">
+            {link.label}
+          </a>
+        ))}
       </div>
     </header>
     <main className="mx-auto w-full max-w-5xl p-4">{children}</main>
