@@ -157,11 +157,11 @@ export const FunnelPage = startFunnel.pipe(
 
 - `makeNextPage` provides `ParsedSearchParams` and the raw
   `ParsedPathParams`. `UniverseServicesLayer` decodes `params.locale` and
-  `params.universe` with the `Locale` and `Universe` schemas, selects the
-  catalog from `Catalogs` and the i18n value from `I18nCatalog`, and provides
-  them as `UniverseServices`. Controllers yield that service. An unknown
-  universe fails with `UniverseNotFound`, which `notFound` renders as a
-  not-found view in the selected language.
+  `params.universe` with the `Locale` and `Universe` schemas, then provides
+  `I18n`, `Universe`, and the selected `PeopleCatalog`.
+  Controllers yield those services. An unknown universe fails with
+  `UniverseNotFound`, which `notFound` renders as a not-found view in the
+  selected language.
 - Subviews with their own view models live in their own files: `HomeHero`,
   the `Funnel*Step` components, and `ResultsReadyView`/`ResultsMissingView`.
 - The request context carries `I18nCatalog` and the `Catalogs` registry.
@@ -179,27 +179,29 @@ export const FunnelPage = startFunnel.pipe(
 
 ### Controllers and model factories
 
-A controller yields `UniverseServices` from the Effect context. It loads and
-parses, then passes domain values to one top-level model factory. The factory is
-pure and synchronous, and it owns the page decision and every derived view
-model. Types are elided here for width:
+A controller yields `I18n`, `Universe`, and `PeopleCatalog` from
+the Effect context. It loads and parses, then passes domain values to one
+top-level model factory. The factory is pure and synchronous, and it owns the
+page decision and every derived view model. Types are elided here for width:
 
 ```ts
 export const loadResults = Effect.gen(function*() {
-  const services = yield* UniverseServices;
+  const i18n = yield* I18n;
+  const universe = yield* Universe;
+  const catalog = yield* PeopleCatalog;
   const params = yield* decodeOption(ResultsParams);
   if (Option.isNone(params)) {
-    return makeResultsMissingViewModel(services.i18n, services.universe);
+    return makeResultsMissingViewModel({ i18n, universe });
   }
   const person = yield* Effect.option(
-    services.catalog.getPerson(params.value.character),
+    catalog.getPerson(params.value.character),
   );
-  return makeResultsViewModel(
-    services.i18n,
-    services.universe,
+  return makeResultsViewModel({
+    i18n,
+    universe,
     person,
-    params.value,
-  );
+    query: params.value,
+  });
 }).pipe(Effect.withSpan("loadResults"));
 ```
 

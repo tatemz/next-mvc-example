@@ -26,7 +26,9 @@ wherever an application has effects, models, and a view layer.
 - Currying helps when the same context repeats:
   `factory(dependencies, step)(input)`. Use it to remove repetition, not to
   hide inputs.
-- A growing argument list becomes a named input object.
+- Two or more parameters are one named input object. Call
+  `makeResultsViewModel({ i18n, universe, person, query })`, not four
+  positional arguments. One value stays a value.
 
 ## 3. Encode states, not possibilities
 
@@ -54,6 +56,14 @@ wherever an application has effects, models, and a view layer.
   boundary, with a typed value. Keep the bridge small.
 - Tests provide stubs at the same seam that production provides adapters.
 - A service that only forwards a call is not a seam.
+- Name a service for the capability: `I18n`, `Universe`, `PeopleCatalog`.
+  `CurrentI18n` restates where the value came from.
+- A controller yields each service it uses:
+  `const i18n = yield* I18n`. Do not collect services into one object and
+  destructure it; that hides the dependencies the controller has.
+- Provide the selected service when the choice is made:
+  `Layer.succeed(PeopleCatalog, catalogs[universe])`. A registry service belongs
+  at the framework boundary that receives the request, not in a controller.
 
 ## 5. Naming and file structure
 
@@ -117,12 +127,35 @@ wherever an application has effects, models, and a view layer.
 - Keep copy short. Delete any sentence the reader does not need to act.
 - Link these rules so a new contributor can apply them.
 
+## 10. Effect composition
+
+- Use `Effect.gen` for an inline sequence and `Effect.fn` or
+  `Effect.fnUntraced` for a reusable effect function.
+- In a page, map the success to a view, provide the layer, catch the layer's
+  typed error, then hand the result to the framework adapter. `Effect.provide`
+  adds the layer error at that step, so a catch placed before it cannot see
+  that error. If the catch returns a model, map after the catch; if it returns
+  a view, catch can sit below the map.
+- Build a page view matcher with `Match.typeTags<Model>()({ ... })`. The
+  matcher is the view function; do not wrap `Match.valueTags` in another
+  function.
+- A `Layer.unwrap` that builds `Layer.mergeAll(Layer.succeed(...))` is the
+  ordinary way to choose services from request data. The layer fails with a
+  typed error when the request cannot produce them.
+
 ## Review checklist
 
 Before calling a change done, ask:
 
 - Does a controller make a decision that belongs in a factory?
 - Does a factory take pieces instead of a whole value?
+- Does a function with two or more parameters take one named input object?
+- Does a controller yield each service by name instead of destructuring a bag?
+- Are services named for the capability rather than the request scope?
+- Is the selected service provided where the choice is made, with the registry
+  left at the request boundary?
+- Does the page map the success, provide the layer, catch the typed error after
+  the provide, and hand the result to the framework adapter?
 - Does a parent assemble a child instead of calling the child's factory?
 - Is absence converted too early?
 - Is an exclusive state hidden behind optional fields?
