@@ -1,4 +1,4 @@
-import { Context, Effect, Option } from "effect";
+import { Effect, Option } from "effect";
 import {
   makeNotFoundViewModel,
   type NotFoundViewModel,
@@ -7,26 +7,14 @@ import {
   decodeLocale,
   decodeUniverse,
 } from "../controllers/Universe.controller";
-import type { Universe } from "../domain/FilmUniverse.model";
-import { type I18n, I18nCatalog } from "../i18n/I18n.service";
+import { I18nCatalog } from "../i18n/I18n.service";
 import {
   tag as pathParamsTag,
   type ParsedPathParams,
 } from "../platform/ParsedPathParams";
 import type { ParsedSearchParams } from "../platform/ParsedSearchParams";
 import { Catalogs } from "../services/Catalogs";
-import type { PeopleCatalogService } from "../services/PeopleCatalog";
-
-export class UniverseServices extends Context.Service<
-  UniverseServices,
-  {
-    readonly universe: Universe;
-    readonly catalog: PeopleCatalogService;
-    readonly i18n: I18n;
-  }
->()("next-mvc-example/UniverseServices") {}
-
-export type UniverseServicesValue = UniverseServices["Service"];
+import { UniverseServices } from "../services/UniverseServices";
 
 export const withUniverseServices = Effect.fn("withUniverseServices")(
   function*<A, E>(

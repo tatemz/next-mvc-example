@@ -1,5 +1,8 @@
+import { Effect } from "effect";
 import { makeHomeViewModel } from "../components/HomeView";
-import type { UniverseServicesValue } from "../page-modules/withUniverseServices";
+import { UniverseServices } from "../services/UniverseServices";
 
-export const loadHome = ({ i18n, universe }: UniverseServicesValue) =>
-  makeHomeViewModel(i18n, universe);
+export const loadHome = Effect.gen(function* () {
+  const { i18n, universe } = yield* UniverseServices;
+  return makeHomeViewModel(i18n, universe);
+});

@@ -9,6 +9,10 @@ import {
   PeopleCatalogError,
   type PeopleCatalogService,
 } from "../services/PeopleCatalog";
+import {
+  UniverseServices,
+  type UniverseServicesValue,
+} from "../services/UniverseServices";
 import { tag as parsedSearchParamsTag } from "../platform/ParsedSearchParams";
 import { loadResults } from "./Results.controller";
 
@@ -17,7 +21,7 @@ const i18n = makeEn();
 const services = (
   getPerson: PeopleCatalogService["getPerson"],
   catalogI18n = i18n,
-): Parameters<typeof loadResults>[0] => ({
+): UniverseServicesValue => ({
   universe: Universes.StarWars,
   i18n: catalogI18n,
   catalog: {
@@ -31,7 +35,8 @@ const run = (
   getPerson: PeopleCatalogService["getPerson"] = () => Effect.succeed(luke),
   catalogI18n = i18n,
 ) =>
-  loadResults(services(getPerson, catalogI18n)).pipe(
+  loadResults.pipe(
+    Effect.provideService(UniverseServices, services(getPerson, catalogI18n)),
     Effect.provideService(parsedSearchParamsTag, params),
   );
 

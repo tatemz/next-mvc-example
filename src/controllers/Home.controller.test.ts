@@ -10,10 +10,17 @@ import {
 import { makeEn, makeEs } from "../i18n/I18n.service";
 import { Locales } from "../i18n/Locale";
 import { unusedCatalog } from "../services/PeopleCatalog.fixture";
+import { UniverseServices } from "../services/UniverseServices";
 import { loadHome } from "./Home.controller";
 
 const run = (universe: Universe, i18n = makeEn()) =>
-  Effect.succeed(loadHome({ universe, i18n, catalog: unusedCatalog }));
+  loadHome.pipe(
+    Effect.provideService(UniverseServices, {
+      universe,
+      i18n,
+      catalog: unusedCatalog,
+    }),
+  );
 
 describe("loadHome", () => {
   it.effect("builds the Star Wars splash", () =>

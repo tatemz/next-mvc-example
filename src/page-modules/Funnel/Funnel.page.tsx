@@ -8,10 +8,7 @@ import {
 } from "../../components/NotFoundView";
 import { startFunnel } from "../../controllers/Funnel.controller";
 import { makeNextPage } from "../../platform/NextPage";
-import {
-  UniverseServices,
-  withUniverseServices,
-} from "../withUniverseServices";
+import { withUniverseServices } from "../withUniverseServices";
 
 const connectedFunnelView = (model: FunnelViewModel) => (
   <ConnectedFunnelView model={model} submitAction={submitFunnel} />
@@ -28,10 +25,7 @@ const funnelView = Match.typeTags<FunnelViewModel | NotFoundViewModel>()({
 });
 
 export const FunnelPage = makeNextPage(
-  Effect.gen(function* () {
-    const services = yield* UniverseServices;
-    return startFunnel(services);
-  }).pipe(
+  startFunnel.pipe(
     withUniverseServices,
     Effect.map(funnelView),
   ),

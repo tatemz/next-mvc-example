@@ -12,10 +12,8 @@ import { tag as pathParamsTag } from "../platform/ParsedPathParams";
 import { tag as searchParamsTag } from "../platform/ParsedSearchParams";
 import { Catalogs } from "../services/Catalogs";
 import { catalogOf } from "../services/PeopleCatalog.fixture";
-import {
-  UniverseServices,
-  withUniverseServices,
-} from "./withUniverseServices";
+import { UniverseServices } from "../services/UniverseServices";
+import { withUniverseServices } from "./withUniverseServices";
 
 const catalogs = {
   [Universes.StarWars]: catalogOf([luke]),

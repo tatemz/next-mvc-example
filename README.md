@@ -148,10 +148,7 @@ result or hands a `NextRedirect` to Next.
 
 ```tsx
 export const FunnelPage = makeNextPage(
-  Effect.gen(function*() {
-    const services = yield* UniverseServices;
-    return startFunnel(services);
-  }).pipe(
+  startFunnel.pipe(
     withUniverseServices,
     Effect.map(funnelView),
   ),
@@ -162,9 +159,9 @@ export const FunnelPage = makeNextPage(
   `ParsedPathParams`. `withUniverseServices` decodes `params.locale` and
   `params.universe` with the `Locale` and `Universe` schemas, selects the
   catalog from `Catalogs` and the i18n value from `I18nCatalog`, and provides
-  them as `UniverseServices`. The page yields that service, calls the
-  controller with its value, and maps the model to the view. An unknown
-  universe becomes a `NotFoundViewModel` in the selected language.
+  them as `UniverseServices`. Controllers yield that service; the page pipes
+  the controller through `withUniverseServices` and the view matcher. An
+  unknown universe becomes a `NotFoundViewModel` in the selected language.
 - Subviews with their own view models live in their own files: `HomeHero`,
   the `Funnel*Step` components, and `ResultsReadyView`/`ResultsMissingView`.
 - The request context carries `I18nCatalog` and the `Catalogs` registry.
@@ -182,29 +179,28 @@ export const FunnelPage = makeNextPage(
 
 ### Controllers and model factories
 
-A controller receives its services as a value. It loads and parses, then
-passes domain values to one top-level model factory. The factory is pure and
-synchronous, and it owns the page decision and every derived view model.
-Types are elided here for width:
+A controller yields `UniverseServices` from the Effect context. It loads and
+parses, then passes domain values to one top-level model factory. The factory is
+pure and synchronous, and it owns the page decision and every derived view
+model. Types are elided here for width:
 
 ```ts
-export const loadResults = Effect.fn("loadResults")(
-  function*(services: UniverseServicesValue) {
-    const params = yield* decodeOption(ResultsParams);
-    if (Option.isNone(params)) {
-      return makeResultsMissingViewModel(services.i18n, services.universe);
-    }
-    const person = yield* Effect.option(
-      services.catalog.getPerson(params.value.character),
-    );
-    return makeResultsViewModel(
-      services.i18n,
-      services.universe,
-      person,
-      params.value,
-    );
-  },
-);
+export const loadResults = Effect.gen(function*() {
+  const services = yield* UniverseServices;
+  const params = yield* decodeOption(ResultsParams);
+  if (Option.isNone(params)) {
+    return makeResultsMissingViewModel(services.i18n, services.universe);
+  }
+  const person = yield* Effect.option(
+    services.catalog.getPerson(params.value.character),
+  );
+  return makeResultsViewModel(
+    services.i18n,
+    services.universe,
+    person,
+    params.value,
+  );
+}).pipe(Effect.withSpan("loadResults"));
 ```
 
 `loadResults` decides between `Ready` and `Missing`; page composition owns

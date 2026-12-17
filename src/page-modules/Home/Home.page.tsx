@@ -7,10 +7,7 @@ import {
 } from "../../components/NotFoundView";
 import { loadHome } from "../../controllers/Home.controller";
 import { makeNextPage } from "../../platform/NextPage";
-import {
-  UniverseServices,
-  withUniverseServices,
-} from "../withUniverseServices";
+import { withUniverseServices } from "../withUniverseServices";
 
 const homeView = Match.typeTags<HomeViewModel | NotFoundViewModel>()({
   NotFoundViewModel: (notFound) => <NotFoundView model={notFound} />,
@@ -18,10 +15,7 @@ const homeView = Match.typeTags<HomeViewModel | NotFoundViewModel>()({
 });
 
 export const HomePage = makeNextPage(
-  Effect.gen(function* () {
-    const services = yield* UniverseServices;
-    return loadHome(services);
-  }).pipe(
+  loadHome.pipe(
     withUniverseServices,
     Effect.map(homeView),
   ),

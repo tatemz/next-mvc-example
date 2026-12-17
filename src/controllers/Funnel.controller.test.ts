@@ -16,12 +16,15 @@ import { makeAppShellViewModel } from "../components/AppShell";
 import { luke, makeCharacterId } from "../domain/FilmUniverse.fixture";
 import { makeEn, makeEs } from "../i18n/I18n.service";
 import { Locales } from "../i18n/Locale";
-import type { UniverseServicesValue } from "../page-modules/withUniverseServices";
 import {
   PeopleCatalogError,
   type PeopleCatalogService,
 } from "../services/PeopleCatalog";
 import { unusedCatalog } from "../services/PeopleCatalog.fixture";
+import {
+  UniverseServices,
+  type UniverseServicesValue,
+} from "../services/UniverseServices";
 import { advanceFunnel, startFunnel } from "./Funnel.controller";
 
 const i18n = makeEn();
@@ -45,11 +48,14 @@ const services = (
 });
 
 const run = (
-  previous: Parameters<typeof advanceFunnel>[1],
+  previous: Parameters<typeof advanceFunnel>[0],
   data: FormData,
   searchPeople: PeopleCatalogService["searchPeople"] = () => Effect.succeed([]),
   getPerson: PeopleCatalogService["getPerson"] = () => Effect.succeed(luke),
-) => advanceFunnel(services(searchPeople, getPerson), previous, data);
+) =>
+  advanceFunnel(previous, data).pipe(
+    Effect.provideService(UniverseServices, services(searchPeople, getPerson)),
+  );
 
 const search = makeFunnelSearchViewModel(i18n, Universes.StarWars, "", undefined);
 const person = makePersonViewModel(i18n, luke);
@@ -65,8 +71,8 @@ const failed = makeFunnelFailedViewModel(i18n, shell, FunnelFailures.Unavailable
 describe("startFunnel", () => {
   it.effect("starts in Spanish", () =>
     Effect.gen(function*() {
-      const model = yield* Effect.succeed(
-        startFunnel({
+      const model = yield* startFunnel.pipe(
+        Effect.provideService(UniverseServices, {
           universe: Universes.StarWars,
           catalog: unusedCatalog,
           i18n: makeEs(),
@@ -83,8 +89,8 @@ describe("startFunnel", () => {
 
   it.effect("starts on the search step", () =>
     Effect.gen(function*() {
-      const model = yield* Effect.succeed(
-        startFunnel({
+      const model = yield* startFunnel.pipe(
+        Effect.provideService(UniverseServices, {
           universe: Universes.StarWars,
           catalog: unusedCatalog,
           i18n,
