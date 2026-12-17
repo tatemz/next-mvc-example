@@ -25,8 +25,7 @@ const funnelView = Match.typeTags<FunnelViewModel | NotFoundViewModel>()({
 });
 
 export const FunnelPage = makeNextPage(
-  Effect.map(
-    withUniverseServices((services) => Effect.succeed(startFunnel(services))),
-    funnelView,
+  withUniverseServices((services) => Effect.succeed(startFunnel(services))).pipe(
+    Effect.map(funnelView),
   ),
 );

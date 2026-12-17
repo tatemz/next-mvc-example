@@ -18,5 +18,5 @@ const resultsView = Match.typeTags<
 });
 
 export const ResultsPage = makeNextPage(
-  Effect.map(withUniverseServices(loadResults), resultsView),
+  withUniverseServices(loadResults).pipe(Effect.map(resultsView)),
 );

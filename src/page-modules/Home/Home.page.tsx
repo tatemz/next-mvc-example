@@ -15,8 +15,7 @@ const homeView = Match.typeTags<HomeViewModel | NotFoundViewModel>()({
 });
 
 export const HomePage = makeNextPage(
-  Effect.map(
-    withUniverseServices((services) => Effect.succeed(loadHome(services))),
-    homeView,
+  withUniverseServices((services) => Effect.succeed(loadHome(services))).pipe(
+    Effect.map(homeView),
   ),
 );
