@@ -9,11 +9,10 @@ import { loadHome } from "../../controllers/Home.controller";
 import { makeNextPage } from "../../platform/NextPage";
 import { withUniverseServices } from "../withUniverseServices";
 
-const homeView = (model: HomeViewModel | NotFoundViewModel) =>
-  Match.valueTags(model, {
-    NotFoundViewModel: (notFound) => <NotFoundView model={notFound} />,
-    HomeViewModel: (home) => <ConnectedHomeView model={home} />,
-  });
+const homeView = Match.typeTags<HomeViewModel | NotFoundViewModel>()({
+  NotFoundViewModel: (notFound) => <NotFoundView model={notFound} />,
+  HomeViewModel: (home) => <ConnectedHomeView model={home} />,
+});
 
 export const HomePage = makeNextPage(
   Effect.map(

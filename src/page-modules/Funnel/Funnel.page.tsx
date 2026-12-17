@@ -14,16 +14,15 @@ const connectedFunnelView = (model: FunnelViewModel) => (
   <ConnectedFunnelView model={model} submitAction={submitFunnel} />
 );
 
-const funnelView = (model: FunnelViewModel | NotFoundViewModel) =>
-  Match.valueTags(model, {
-    NotFoundViewModel: (notFound) => <NotFoundView model={notFound} />,
-    Search: connectedFunnelView,
-    Choose: connectedFunnelView,
-    Film: connectedFunnelView,
-    Transport: connectedFunnelView,
-    Review: connectedFunnelView,
-    Failed: connectedFunnelView,
-  });
+const funnelView = Match.typeTags<FunnelViewModel | NotFoundViewModel>()({
+  NotFoundViewModel: (notFound) => <NotFoundView model={notFound} />,
+  Search: connectedFunnelView,
+  Choose: connectedFunnelView,
+  Film: connectedFunnelView,
+  Transport: connectedFunnelView,
+  Review: connectedFunnelView,
+  Failed: connectedFunnelView,
+});
 
 export const FunnelPage = makeNextPage(
   Effect.map(

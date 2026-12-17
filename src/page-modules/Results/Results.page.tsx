@@ -9,12 +9,13 @@ import { loadResults } from "../../controllers/Results.controller";
 import { makeNextPage } from "../../platform/NextPage";
 import { withUniverseServices } from "../withUniverseServices";
 
-const resultsView = (model: ResultsViewModel | NotFoundViewModel) =>
-  Match.valueTags(model, {
-    NotFoundViewModel: (notFound) => <NotFoundView model={notFound} />,
-    Ready: (ready) => <ConnectedResultsView model={ready} />,
-    Missing: (missing) => <ConnectedResultsView model={missing} />,
-  });
+const resultsView = Match.typeTags<
+  ResultsViewModel | NotFoundViewModel
+>()({
+  NotFoundViewModel: (notFound) => <NotFoundView model={notFound} />,
+  Ready: (ready) => <ConnectedResultsView model={ready} />,
+  Missing: (missing) => <ConnectedResultsView model={missing} />,
+});
 
 export const ResultsPage = makeNextPage(
   Effect.map(withUniverseServices(loadResults), resultsView),
