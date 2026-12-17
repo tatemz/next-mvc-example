@@ -1,17 +1,23 @@
-import { Effect, Function, Match } from "effect";
+import { Effect, Match } from "effect";
+import type { HomeViewModel } from "../../components/HomeView";
 import { ConnectedHomeView } from "../../components/HomeView.connected";
-import { NotFoundView } from "../../components/NotFoundView";
+import {
+  NotFoundView,
+  type NotFoundViewModel,
+} from "../../components/NotFoundView";
 import { loadHome } from "../../controllers/Home.controller";
 import { makeNextPage } from "../../platform/NextPage";
 import { withUniverseServices } from "../withUniverseServices";
 
-export const HomePage = Function.pipe(
-  withUniverseServices((services) => Effect.succeed(loadHome(services))),
-  Effect.map((model) =>
-    Match.valueTags(model, {
-      NotFoundViewModel: (notFound) => <NotFoundView model={notFound} />,
-      HomeViewModel: (home) => <ConnectedHomeView model={home} />,
-    })
+const homeView = (model: HomeViewModel | NotFoundViewModel) =>
+  Match.valueTags(model, {
+    NotFoundViewModel: (notFound) => <NotFoundView model={notFound} />,
+    HomeViewModel: (home) => <ConnectedHomeView model={home} />,
+  });
+
+export const HomePage = makeNextPage(
+  Effect.map(
+    withUniverseServices((services) => Effect.succeed(loadHome(services))),
+    homeView,
   ),
-  makeNextPage,
 );
