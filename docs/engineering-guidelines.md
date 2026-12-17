@@ -26,9 +26,9 @@ wherever an application has effects, models, and a view layer.
 - Currying helps when the same context repeats:
   `factory(dependencies, step)(input)`. Use it to remove repetition, not to
   hide inputs.
-- Two or more parameters are one named input object. Call
-  `makeResultsViewModel({ i18n, universe, person, query })`, not four
-  positional arguments. One value stays a value.
+- A model or view factory with two or more parameters takes one named input
+  object. Call `makeResultsViewModel({ i18n, universe, person, query })`, not
+  four positional arguments. One value stays a value.
 
 ## 3. Encode states, not possibilities
 
@@ -77,6 +77,8 @@ wherever an application has effects, models, and a view layer.
 - Group by responsibility, not by framework artifact.
 - Delete code nothing calls. Delete wrappers that only forward.
 - A parent must not know the internal state of its children.
+- A layer file exports its layer and its typed error. A view helper used to
+  catch that error lives with page composition.
 
 ## 6. Failures and outcomes
 
@@ -149,7 +151,8 @@ Before calling a change done, ask:
 
 - Does a controller make a decision that belongs in a factory?
 - Does a factory take pieces instead of a whole value?
-- Does a function with two or more parameters take one named input object?
+- Does a model or view factory with two or more parameters take one named input
+  object?
 - Does a controller yield each service by name instead of destructuring a bag?
 - Are services named for the capability rather than the request scope?
 - Is the selected service provided where the choice is made, with the registry
