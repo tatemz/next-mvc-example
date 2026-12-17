@@ -1,21 +1,20 @@
 import { Effect, Match } from "effect";
 import type { HomeViewModel } from "../../components/HomeView";
 import { ConnectedHomeView } from "../../components/HomeView.connected";
-import {
-  NotFoundView,
-  type NotFoundViewModel,
-} from "../../components/NotFoundView";
 import { loadHome } from "../../controllers/Home.controller";
 import { makeNextPage } from "../../platform/NextPage";
-import { withUniverseServices } from "../withUniverseServices";
+import {
+  notFound,
+  UniverseServicesLayer,
+} from "../UniverseServices.layer";
 
-const homeView = Match.typeTags<HomeViewModel | NotFoundViewModel>()({
-  NotFoundViewModel: (notFound) => <NotFoundView model={notFound} />,
+const homeView = Match.typeTags<HomeViewModel>()({
   HomeViewModel: (home) => <ConnectedHomeView model={home} />,
 });
 
 export const HomePage = loadHome.pipe(
-  withUniverseServices,
   Effect.map(homeView),
+  Effect.provide(UniverseServicesLayer),
+  Effect.catchTag("UniverseNotFound", notFound),
   makeNextPage,
 );

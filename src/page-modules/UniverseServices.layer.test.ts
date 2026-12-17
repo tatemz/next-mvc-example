@@ -9,11 +9,10 @@ import {
 } from "../i18n/I18n.service";
 import { Locales } from "../i18n/Locale";
 import { tag as pathParamsTag } from "../platform/ParsedPathParams";
-import { tag as searchParamsTag } from "../platform/ParsedSearchParams";
 import { Catalogs } from "../services/Catalogs";
 import { catalogOf } from "../services/PeopleCatalog.fixture";
 import { UniverseServices } from "../services/UniverseServices";
-import { withUniverseServices } from "./withUniverseServices";
+import { UniverseServicesLayer } from "./UniverseServices.layer";
 
 const catalogs = {
   [Universes.StarWars]: catalogOf([luke]),
@@ -28,23 +27,20 @@ const dependencies = (params: {
     Layer.succeed(Catalogs, catalogs),
     Layer.succeed(I18nCatalog, makeI18nCatalog()),
     Layer.succeed(pathParamsTag, params),
-    Layer.succeed(searchParamsTag, {}),
   );
 
-const nameFor = withUniverseServices(
-  Effect.gen(function*() {
-    const { universe, catalog, i18n } = yield* UniverseServices;
-    const people = yield* catalog.searchPeople("");
-    return {
-      universe,
-      locale: i18n.locale,
-      name: people[0]?.name,
-      message: i18n._({ id: "funnel.search.noResults" }),
-    };
-  }),
-);
+const nameFor = Effect.gen(function*() {
+  const { universe, catalog, i18n } = yield* UniverseServices;
+  const people = yield* catalog.searchPeople("");
+  return {
+    universe,
+    locale: i18n.locale,
+    name: people[0]?.name,
+    message: i18n._({ id: "funnel.search.noResults" }),
+  };
+}).pipe(Effect.provide(UniverseServicesLayer));
 
-describe("withUniverseServices", () => {
+describe("UniverseServicesLayer", () => {
   it.effect("defaults to US English and the Star Wars catalog", () =>
     Effect.gen(function*() {
       const result = yield* nameFor.pipe(
@@ -78,11 +74,12 @@ describe("withUniverseServices", () => {
       });
     }));
 
-  it.effect("returns NotFound in the requested locale", () =>
+  it.effect("fails with UniverseNotFound in the requested locale", () =>
     Effect.gen(function*() {
-      const result = yield* withUniverseServices(
-        Effect.die("the page must not run"),
-      ).pipe(
+      const locale = yield* nameFor.pipe(
+        Effect.catchTag("UniverseNotFound", ({ i18n }) =>
+          Effect.succeed(i18n.locale)
+        ),
         Effect.provide(
           dependencies({
             locale: Locales.EsMX,
@@ -91,9 +88,6 @@ describe("withUniverseServices", () => {
         ),
       );
 
-      expect(result).toMatchObject({
-        _tag: "NotFoundViewModel",
-        heading: "Página no encontrada",
-      });
+      expect(locale).toBe(Locales.EsMX);
     }));
 });

@@ -54,7 +54,10 @@ const run = (
   getPerson: PeopleCatalogService["getPerson"] = () => Effect.succeed(luke),
 ) =>
   advanceFunnel(previous, data).pipe(
-    Effect.provideService(UniverseServices, services(searchPeople, getPerson)),
+    Effect.provideService(
+      UniverseServices,
+      services(searchPeople, getPerson),
+    ),
   );
 
 const search = makeFunnelSearchViewModel(i18n, Universes.StarWars, "", undefined);

@@ -148,19 +148,20 @@ result or hands a `NextRedirect` to Next.
 
 ```tsx
 export const FunnelPage = startFunnel.pipe(
-  withUniverseServices,
   Effect.map(funnelView),
+  Effect.provide(UniverseServicesLayer),
+  Effect.catchTag("UniverseNotFound", notFound),
   makeNextPage,
 );
 ```
 
 - `makeNextPage` provides `ParsedSearchParams` and the raw
-  `ParsedPathParams`. `withUniverseServices` decodes `params.locale` and
+  `ParsedPathParams`. `UniverseServicesLayer` decodes `params.locale` and
   `params.universe` with the `Locale` and `Universe` schemas, selects the
   catalog from `Catalogs` and the i18n value from `I18nCatalog`, and provides
-  them as `UniverseServices`. Controllers yield that service; the page pipes
-  the controller through `withUniverseServices` and the view matcher. An
-  unknown universe becomes a `NotFoundViewModel` in the selected language.
+  them as `UniverseServices`. Controllers yield that service. An unknown
+  universe fails with `UniverseNotFound`, which `notFound` renders as a
+  not-found view in the selected language.
 - Subviews with their own view models live in their own files: `HomeHero`,
   the `Funnel*Step` components, and `ResultsReadyView`/`ResultsMissingView`.
 - The request context carries `I18nCatalog` and the `Catalogs` registry.

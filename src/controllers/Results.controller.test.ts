@@ -36,7 +36,10 @@ const run = (
   catalogI18n = i18n,
 ) =>
   loadResults.pipe(
-    Effect.provideService(UniverseServices, services(getPerson, catalogI18n)),
+    Effect.provideService(
+      UniverseServices,
+      services(getPerson, catalogI18n),
+    ),
     Effect.provideService(parsedSearchParamsTag, params),
   );
 
