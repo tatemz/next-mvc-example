@@ -60,8 +60,8 @@ The working rules distilled from this project are in
 
 ## Features
 
-- Controllers are Effects; every model factory is a pure synchronous function
-  over domain values and i18n.
+- Controllers return an Effect or a model directly; every model factory is a pure
+  synchronous function over domain values and i18n.
 - The universe is a path parameter. One `[universe]` route tree and three page
   modules serve both experiences; the boot composition selects the catalog for
   each path.
@@ -147,14 +147,14 @@ params, runs the program with the request's Effect context, and renders the
 result or hands a `NextRedirect` to Next.
 
 ```tsx
-export const FunnelPage = Function.pipe(
-  withUniverseServices((services) => Effect.succeed(startFunnel(services))),
-  Effect.map((model) =>
-    model._tag === "NotFoundViewModel"
-      ? <NotFoundView model={model} />
-      : <ConnectedFunnelView model={model} submitAction={submitFunnel} />
+export const FunnelPage = makeNextPage(
+  Effect.map(
+    withUniverseServices((services) => Effect.succeed(startFunnel(services))),
+    (model) =>
+      model._tag === "NotFoundViewModel"
+        ? <NotFoundView model={model} />
+        : <ConnectedFunnelView model={model} submitAction={submitFunnel} />,
   ),
-  makeNextPage,
 );
 ```
 
@@ -187,17 +187,23 @@ synchronous, and it owns the page decision and every derived view model.
 Types are elided here for width:
 
 ```ts
-export const loadResults = ({ i18n, universe, catalog }: UniverseServices) =>
-  Effect.gen(function*() {
+export const loadResults = Effect.fn("loadResults")(
+  function*(services: UniverseServices) {
     const params = yield* decodeOption(ResultsParams);
     if (Option.isNone(params)) {
-      return makeResultsMissingViewModel(i18n, universe);
+      return makeResultsMissingViewModel(services.i18n, services.universe);
     }
     const person = yield* Effect.option(
-      catalog.getPerson(params.value.character),
+      services.catalog.getPerson(params.value.character),
     );
-    return makeResultsViewModel(i18n, universe, person, params.value);
-  });
+    return makeResultsViewModel(
+      services.i18n,
+      services.universe,
+      person,
+      params.value,
+    );
+  },
+);
 ```
 
 `loadResults` decides between `Ready` and `Missing`; page composition owns
