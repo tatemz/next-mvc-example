@@ -1,4 +1,4 @@
-import { Array, Effect, Function, Option, Schema } from "effect";
+import { Array, Effect, Option, Schema } from "effect";
 import {
   CharacterId,
   Film,
@@ -44,12 +44,11 @@ export type GhibliSource = {
   };
 };
 
-const characterId = (index: number) =>
-  Schema.decodeSync(CharacterId)(String(index + 1));
+const characterIdFromIndex = (index: number) =>
+  Schema.decodeEffect(CharacterId)(String(index + 1)).pipe(Effect.orDie);
 
 export const make = (ghibli: GhibliSource) => {
-  const loadPeople = Function.pipe(
-    ghibli.people.list(),
+  const loadPeople = ghibli.people.list().pipe(
     Effect.mapError(
       () =>
         new PeopleCatalogError({
@@ -58,8 +57,7 @@ export const make = (ghibli: GhibliSource) => {
     ),
   );
 
-  const loadFilms = Function.pipe(
-    ghibli.films.list(),
+  const loadFilms = ghibli.films.list().pipe(
     Effect.mapError(
       () =>
         new PeopleCatalogError({
@@ -68,8 +66,7 @@ export const make = (ghibli: GhibliSource) => {
     ),
   );
 
-  const loadSpecies = Function.pipe(
-    ghibli.species.list(),
+  const loadSpecies = ghibli.species.list().pipe(
     Effect.mapError(
       () =>
         new PeopleCatalogError({
@@ -78,8 +75,7 @@ export const make = (ghibli: GhibliSource) => {
     ),
   );
 
-  const loadVehicles = Function.pipe(
-    ghibli.vehicles.list(),
+  const loadVehicles = ghibli.vehicles.list().pipe(
     Effect.mapError(
       () =>
         new PeopleCatalogError({
@@ -88,8 +84,8 @@ export const make = (ghibli: GhibliSource) => {
     ),
   );
 
-  const getPerson = (id: CharacterId) =>
-    Effect.gen(function*() {
+  const getPerson = Effect.fn("PeopleCatalog.getPerson")(
+    function*(id: CharacterId) {
       const [people, films, species, vehicles] = yield* Effect.all(
         [loadPeople, loadFilms, loadSpecies, loadVehicles],
         { concurrency: "unbounded" },
@@ -126,73 +122,73 @@ export const make = (ghibli: GhibliSource) => {
           (candidate) => candidate.url === person.species,
         );
 
-      return yield* Function.pipe(
-        personFilms,
-        Array.matchLeft({
-          onEmpty: () =>
-            Effect.fail(
-              new PeopleCatalogError({
-                message: `Character ${id} has no films.`,
+      return yield* Array.matchLeft(personFilms, {
+        onEmpty: () =>
+          Effect.fail(
+            new PeopleCatalogError({
+              message: `Character ${id} has no films.`,
+            }),
+          ),
+        onNonEmpty: (first, rest) =>
+          Effect.succeed(
+            Person.make({
+              id,
+              name: person.name,
+              height: "unknown",
+              mass: "unknown",
+              birthYear: "unknown",
+              gender: person.gender,
+              origin: Origin.make({
+                name: "Ghibli",
+                climate: "unknown",
+                terrain: "unknown",
               }),
-            ),
-          onNonEmpty: (first, rest) =>
-            Effect.succeed(
-              Person.make({
-                id,
-                name: person.name,
-                height: "unknown",
-                mass: "unknown",
-                birthYear: "unknown",
-                gender: person.gender,
-                origin: Origin.make({
-                  name: "Ghibli",
-                  climate: "unknown",
-                  terrain: "unknown",
-                }),
-                species: Option.match(matchedSpecies, {
-                  onNone: () => null,
-                  onSome: (matched) =>
-                    Species.make({
-                      name: matched.name,
-                      classification: "unknown",
-                      language: "unknown",
-                    }),
-                }),
-                films: [first, ...rest],
-                transports: Array.flatMap(vehicles, (vehicle) =>
-                  vehicle.pilot === person.url
-                    ? [
-                        Transport.make({
-                          key: vehicle.id,
-                          kind: TransportKinds.Vehicle,
-                          name: vehicle.name,
-                          model: vehicle.vehicle_class,
-                        }),
-                      ]
-                    : [],
-                ),
+              species: Option.match(matchedSpecies, {
+                onNone: () => null,
+                onSome: (matched) =>
+                  Species.make({
+                    name: matched.name,
+                    classification: "unknown",
+                    language: "unknown",
+                  }),
               }),
-            ),
-        }),
-      );
-    });
+              films: [first, ...rest],
+              transports: Array.flatMap(vehicles, (vehicle) =>
+                vehicle.pilot === person.url
+                  ? [
+                      Transport.make({
+                        key: vehicle.id,
+                        kind: TransportKinds.Vehicle,
+                        name: vehicle.name,
+                        model: vehicle.vehicle_class,
+                      }),
+                    ]
+                  : [],
+              ),
+            }),
+          ),
+      });
+    },
+  );
 
-  const searchPeople = (query: string) =>
-    Effect.gen(function*() {
+  const searchPeople = Effect.fn("PeopleCatalog.searchPeople")(
+    function*(query: string) {
       const people = yield* loadPeople;
       const needle = query.trim().toLowerCase();
-
-      return people.flatMap((person, index) =>
-        person.name.toLowerCase().includes(needle)
-          ? [
-              PersonSummary.make({
-                id: characterId(index),
-                name: person.name,
-              }),
-            ]
-          : [],
+      const matches = yield* Effect.forEach(
+        people,
+        (person, index) =>
+          person.name.toLowerCase().includes(needle)
+            ? characterIdFromIndex(index).pipe(
+              Effect.map((id) => [
+                PersonSummary.make({ id, name: person.name }),
+              ]),
+            )
+            : Effect.succeed([]),
       );
-    });
+      return matches.flat();
+    },
+  );
 
   return PeopleCatalog.of({ getPerson, searchPeople });
 };
